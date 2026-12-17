@@ -77,4 +77,18 @@ replace_once(
     "void GLVID_SetCaption(const const char *caption)",
     "void GLVID_SetCaption(const char *caption)",
 )
+replace_once(
+    ENGINE / "CMakeLists.txt",
+    """		SET_TARGET_PROPERTIES(ftedroid PROPERTIES COMPILE_DEFINITIONS "${FTE_LIB_DEFINES};${FTE_DEFINES};${FTE_REVISON}")
+		TARGET_INCLUDE_DIRECTORIES(ftedroid PUBLIC ${FTE_INCLUDES})""",
+    """		SET_TARGET_PROPERTIES(ftedroid PROPERTIES COMPILE_DEFINITIONS "${FTE_LIB_DEFINES};${FTE_DEFINES};${FTE_REVISON}")
+		# Keep legacy engine warnings visible without failing Android builds on
+		# known conversion, tautological comparison and unused-but-set warnings.
+		TARGET_COMPILE_OPTIONS(ftedroid PRIVATE
+			-Wno-error=constant-conversion
+			-Wno-error=tautological-constant-out-of-range-compare
+			-Wno-error=unused-but-set-variable
+		)
+		TARGET_INCLUDE_DIRECTORIES(ftedroid PUBLIC ${FTE_INCLUDES})""",
+)
 print("FTEQW Android compatibility patches are ready.")

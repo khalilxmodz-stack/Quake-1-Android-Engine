@@ -38,6 +38,11 @@ checks = {
     "Android GLES renderer enabled": "IF(ANDROID)" in cmake and "FTE_LIB_DEFINES};GLQUAKE" in cmake,
     "Updated Vulkan initializer": "VK_Init(info, extnames, 1, VKVID_CreateSurface, NULL)" in video,
     "Android GL caption declaration": "void GLVID_SetCaption(const char *caption)" in video and "const const char" not in video,
+    "Known legacy warning handling": all(flag in cmake for flag in (
+        "-Wno-error=constant-conversion",
+        "-Wno-error=tautological-constant-out-of-range-compare",
+        "-Wno-error=unused-but-set-variable",
+    )),
     "native engine activity": "com.fteqw.FTENativeActivity" in manifest,
     "SAF document picker": "ACTION_OPEN_DOCUMENT" in launcher,
     "PAK0 import validation": "pak0.pak" in launcher,
