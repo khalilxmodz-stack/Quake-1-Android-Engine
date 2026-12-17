@@ -1,0 +1,59 @@
+plugins {
+    id "com.android.application"
+}
+
+def fteRoot = rootProject.file("third_party/fteqw")
+
+android {
+    namespace "com.fteqw"
+    compileSdk 35
+    ndkVersion "27.2.12479018"
+
+    defaultConfig {
+        applicationId "com.quake1.android"
+        minSdk 23
+        targetSdk 28
+        versionCode 1
+        versionName "0.1.0"
+
+        ndk {
+            abiFilters "armeabi-v7a"
+        }
+
+        externalNativeBuild {
+            cmake {
+                arguments "-DFTE_ENGINE_FTEDROID=ON", "-DCMAKE_BUILD_TYPE=Release"
+            }
+        }
+    }
+
+    sourceSets {
+        main {
+            java.srcDirs += [new File(fteRoot, "engine/droid/src")]
+            res.srcDirs += [new File(fteRoot, "engine/droid/res")]
+            assets.srcDirs += [fteRoot]
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path new File(fteRoot, "CMakeLists.txt")
+            version "3.22.1"
+        }
+    }
+
+    buildTypes {
+        debug {
+            debuggable true
+        }
+        release {
+            minifyEnabled false
+        }
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging true
+        }
+    }
+}

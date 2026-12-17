@@ -1,0 +1,3 @@
+[submodule "third_party/fteqw"]
+	path = third_party/fteqw
+	url = https://github.com/fte-team/fteqw.git
