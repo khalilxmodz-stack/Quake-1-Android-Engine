@@ -126,4 +126,19 @@ replace_once(
     "static void colourgen(const shaderpass_t *pass, int cnt, vec4_t *src, vec4_t *dst, const mesh_t *mesh)",
     "static void colourgen(const shaderpass_t *pass, int cnt, avec4_t *src, avec4_t *dst, const mesh_t *mesh)",
 )
+replace_once(
+    ENGINE / "engine" / "vk" / "vk_backend.c",
+    "static void colourgen(const shaderpass_t *pass, int cnt, byte_vec4_t *srcb, avec4_t *srcf, vec4_t *dst, const mesh_t *mesh)",
+    "static void colourgen(const shaderpass_t *pass, int cnt, byte_vec4_t *srcb, avec4_t *srcf, avec4_t *dst, const mesh_t *mesh)",
+)
+replace_once(
+    ENGINE / "engine" / "vk" / "vk_backend.c",
+    "\t\t\tvec4_t *fte_restrict map;\n\t\t\tunsigned int mno;\n\t\t\tmap = VKBE_AllocateStreamingSpace(DB_VBO, vertcount * sizeof(vec4_t), buffer, offset);",
+    "\t\t\tavec4_t *fte_restrict map;\n\t\t\tunsigned int mno;\n\t\t\tmap = VKBE_AllocateStreamingSpace(DB_VBO, vertcount * sizeof(avec4_t), buffer, offset);",
+)
+replace_once(
+    ENGINE / "engine" / "vk" / "vk_backend.c",
+    "\t\tvec4_t *fte_restrict map;\n\t\tunsigned int mno;\n\t\tmap = VKBE_AllocateStreamingSpace(DB_VBO, vertcount * sizeof(vec4_t), buffer, offset);",
+    "\t\tavec4_t *fte_restrict map;\n\t\tunsigned int mno;\n\t\tmap = VKBE_AllocateStreamingSpace(DB_VBO, vertcount * sizeof(avec4_t), buffer, offset);",
+)
 print("FTEQW Android compatibility patches are ready.")

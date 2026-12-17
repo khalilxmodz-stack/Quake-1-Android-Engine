@@ -20,6 +20,7 @@ REQUIRED = [
     ENGINE / "engine/client/cl_main.c",
     ENGINE / "engine/client/p_script.c",
     ENGINE / "engine/gl/gl_backend.c",
+    ENGINE / "engine/vk/vk_backend.c",
 ]
 
 missing = [str(path.relative_to(ROOT)) for path in REQUIRED if not path.is_file()]
@@ -39,6 +40,7 @@ progsint = (ENGINE / "engine/qclib/progsint.h").read_text(encoding="utf-8")
 clmain = (ENGINE / "engine/client/cl_main.c").read_text(encoding="utf-8")
 pscript = (ENGINE / "engine/client/p_script.c").read_text(encoding="utf-8")
 glbackend = (ENGINE / "engine/gl/gl_backend.c").read_text(encoding="utf-8")
+vkbackend = (ENGINE / "engine/vk/vk_backend.c").read_text(encoding="utf-8")
 
 checks = {
     "ARMv7 ABI filter": "armeabi-v7a" in gradle,
@@ -50,6 +52,7 @@ checks = {
     "CL_Disconnect indentation is warning-free": "#endif*/\n\tCL_Disconnect_f ();\n\tCL_BeginServerConnect" in clmain,
     "Float literals match float fields": "ptype->looks.stretch!=0.05f" in pscript and "ptype->clipbounce != 0.8f" in pscript,
     "OpenGL colour arrays use 16-byte aligned types": "avec4_t pendingcolourflat;" in glbackend and "int cnt, avec4_t *src, avec4_t *dst" in glbackend,
+    "Vulkan colour arrays use 16-byte aligned types": "avec4_t *fte_restrict map;" in vkbackend and "avec4_t *dst, const mesh_t *mesh)" in vkbackend,
     "Known legacy warning handling": all(flag in cmake for flag in (
         "-Wno-error=constant-conversion",
         "-Wno-error=tautological-constant-out-of-range-compare",
