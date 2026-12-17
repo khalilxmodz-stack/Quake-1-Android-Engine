@@ -91,4 +91,9 @@ replace_once(
 		)
 		TARGET_INCLUDE_DIRECTORIES(ftedroid PUBLIC ${FTE_INCLUDES})""",
 )
+replace_once(
+    ENGINE / "engine" / "qclib" / "progsint.h",
+    "\t#if (__GNUC__ >= 4)\n\t\t#define safeswitch",
+    "\t#if (__GNUC__ >= 4) && !defined(ANDROID)\n\t\t#define safeswitch",
+)
 print("FTEQW Android compatibility patches are ready.")

@@ -16,6 +16,7 @@ REQUIRED = [
     ENGINE / "engine/client/sys_droid.c",
     ENGINE / "engine/gl/gl_viddroid.c",
     ENGINE / "engine/common/bothdefs.h",
+    ENGINE / "engine/qclib/progsint.h",
 ]
 
 missing = [str(path.relative_to(ROOT)) for path in REQUIRED if not path.is_file()]
@@ -31,6 +32,7 @@ launcher = (ROOT / "app/src/main/java/com/fteqw/QuakeLauncherActivity.java").rea
 cmake = (ENGINE / "CMakeLists.txt").read_text(encoding="utf-8")
 video = (ENGINE / "engine/gl/gl_viddroid.c").read_text(encoding="utf-8")
 bothdefs = (ENGINE / "engine/common/bothdefs.h").read_text(encoding="utf-8")
+progsint = (ENGINE / "engine/qclib/progsint.h").read_text(encoding="utf-8")
 
 checks = {
     "ARMv7 ABI filter": "armeabi-v7a" in gradle,
@@ -38,6 +40,7 @@ checks = {
     "Android GLES renderer enabled": "IF(ANDROID)" in cmake and "FTE_LIB_DEFINES};GLQUAKE" in cmake,
     "Updated Vulkan initializer": "VK_Init(info, extnames, 1, VKVID_CreateSurface, NULL)" in video,
     "Android GL caption declaration": "void GLVID_SetCaption(const char *caption)" in video and "const const char" not in video,
+    "Android QuakeC switch macros use safe Android branch": "#if (__GNUC__ >= 4) && !defined(ANDROID)" in progsint,
     "Known legacy warning handling": all(flag in cmake for flag in (
         "-Wno-error=constant-conversion",
         "-Wno-error=tautological-constant-out-of-range-compare",
