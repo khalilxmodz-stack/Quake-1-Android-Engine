@@ -141,4 +141,9 @@ replace_once(
     "\t\tvec4_t *fte_restrict map;\n\t\tunsigned int mno;\n\t\tmap = VKBE_AllocateStreamingSpace(DB_VBO, vertcount * sizeof(vec4_t), buffer, offset);",
     "\t\tavec4_t *fte_restrict map;\n\t\tunsigned int mno;\n\t\tmap = VKBE_AllocateStreamingSpace(DB_VBO, vertcount * sizeof(avec4_t), buffer, offset);",
 )
+replace_once(
+    ENGINE / "engine" / "gl" / "gl_viddroid.c",
+    "ANativeWindow *sys_nativewindow;",
+    "extern ANativeWindow *sys_nativewindow;",
+)
 print("FTEQW Android compatibility patches are ready.")
