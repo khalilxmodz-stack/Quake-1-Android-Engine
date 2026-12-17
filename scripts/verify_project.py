@@ -43,11 +43,13 @@ pscript = (ENGINE / "engine/client/p_script.c").read_text(encoding="utf-8")
 glbackend = (ENGINE / "engine/gl/gl_backend.c").read_text(encoding="utf-8")
 vkbackend = (ENGINE / "engine/vk/vk_backend.c").read_text(encoding="utf-8")
 glviddroid = (ENGINE / "engine/gl/gl_viddroid.c").read_text(encoding="utf-8")
+ftedroid_target = cmake.split("ADD_LIBRARY(ftedroid MODULE", 1)[1].split(")", 1)[0]
 sysdroid = (ENGINE / "engine/client/sys_droid.c").read_text(encoding="utf-8")
 
 checks = {
     "ARMv7 ABI filter": "armeabi-v7a" in gradle,
     "Build only the Android engine target": 'targets "ftedroid"' in gradle,
+    "Android engine includes built-in server": "${FTE_SERVER_FILES}" in ftedroid_target,
     "Android GLES renderer enabled": "IF(ANDROID)" in cmake and "FTE_LIB_DEFINES};GLQUAKE" in cmake,
     "Updated Vulkan initializer": "VK_Init(info, extnames, 1, VKVID_CreateSurface, NULL)" in video,
     "Android GL caption declaration": "void GLVID_SetCaption(const char *caption)" in video and "const const char" not in video,
