@@ -244,6 +244,11 @@ replace_once(
 )
 replace_once(
     activity_path,
+    """\t\tmNativeContentView = new NativeContentView(this);
+\t\tmNativeContentView.mActivity = this;
+\t\tsetContentView(mNativeContentView);
+\t\tmNativeContentView.requestFocus();
+\t\tmNativeContentView.getViewTreeObserver().addOnGlobalLayoutListener(this);""",
     """\t\tandroid.widget.FrameLayout gameFrame = new android.widget.FrameLayout(this);
 \t\tmGameSurface = new android.view.SurfaceView(this);
 \t\tmGameSurface.setFocusable(true);
@@ -262,19 +267,6 @@ replace_once(
 \t\tmGameSurface.requestFocus();
 \t\tgameFrame.getViewTreeObserver().addOnGlobalLayoutListener(this);
 \t\tapplyImmersiveMode();""",
-    """\t\tmNativeContentView = new NativeContentView(this);
-\t\tmNativeContentView.mActivity = this;
-\t\tandroid.widget.FrameLayout gameFrame = new android.widget.FrameLayout(this);
-\t\tgameFrame.addView(mNativeContentView, new android.widget.FrameLayout.LayoutParams(
-\t\t\t\tandroid.widget.FrameLayout.LayoutParams.MATCH_PARENT,
-\t\t\t\tandroid.widget.FrameLayout.LayoutParams.MATCH_PARENT));
-\t\tmTouchOverlay = new QuakeTouchOverlay(this);
-\t\tgameFrame.addView(mTouchOverlay, new android.widget.FrameLayout.LayoutParams(
-\t\t\t\tandroid.widget.FrameLayout.LayoutParams.MATCH_PARENT,
-\t\t\t\tandroid.widget.FrameLayout.LayoutParams.MATCH_PARENT));
-\t\tsetContentView(gameFrame);
-\t\tmNativeContentView.requestFocus();
-\t\tmNativeContentView.getViewTreeObserver().addOnGlobalLayoutListener(this);""",
 )
 replace_once(
     activity_path,
