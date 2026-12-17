@@ -6,7 +6,7 @@
 - Pinned upstream commit: `f09ac7cccd2d713ddf881d3f1324703082c2cfe4`
 - Location: `third_party/fteqw`
 - License: GNU General Public License, version 2 (GPL-2.0).
-- The engine is included as an unmodified Git submodule. Its copyright and license notices remain in that repository.
+- The engine is pinned as a Git submodule. Its upstream commit and repository history remain unchanged. The Android build applies two narrow compatibility edits to the CI checkout only (GLES feature define and the updated Vulkan initializer signature), via `scripts/patch_fte_android.py`. These are not committed back to the upstream FTEQW project.
 
 The Android launcher written for this repository is separate project code. This repository does not include Quake commercial game data, such as `pak0.pak` or `pak1.pak`. Users must provide game data they are legally entitled to use.
 

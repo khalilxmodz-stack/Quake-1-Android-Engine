@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""Apply local Android-only compatibility fixes to the pinned FTEQW checkout."""
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+ENGINE = ROOT / "third_party" / "fteqw"
+
+
+def replace_once(path: Path, old: str, new: str) -> None:
+    if not path.is_file():
+        raise SystemExit(f"Required FTEQW source file is missing: {path}")
+    source = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+    if new in source:
+        print(f"[OK] Already patched: {path.relative_to(ROOT)}")
+        return
+    count = source.count(old)
+    if count != 1:
+        raise SystemExit(
+            f"Expected one matching block in {path.relative_to(ROOT)}, found {count}"
+        )
+    path.write_text(source.replace(old, new, 1), encoding="utf-8")
+    print(f"[PATCHED] {path.relative_to(ROOT)}")
+
+
+cmake_old = """SET(OpenGL_GL_PREFERENCE LEGACY)
+FIND_PACKAGE(OpenGL)
+IF(OpenGL_FOUND)
+	SET(FTE_LIB_DEFINES ${FTE_LIB_DEFINES};GLQUAKE)
+ELSE()
+	MESSAGE(WARNING "opengl library NOT available. Will depend upon vulkan.")
+	SET(FTE_LIB_DEFINES ${FTE_LIB_DEFINES};NO_OPENGL)
+ENDIF()"""
+
+cmake_new = """IF(ANDROID)
+	# Android's video backend uses GLES headers and loads GLESv1/2/3 dynamically.
+	# Desktop OpenGL discovery does not find Android's NDK GLES implementation.
+	SET(FTE_LIB_DEFINES ${FTE_LIB_DEFINES};GLQUAKE)
+ELSE()
+	SET(OpenGL_GL_PREFERENCE LEGACY)
+	FIND_PACKAGE(OpenGL)
+	IF(OpenGL_FOUND)
+		SET(FTE_LIB_DEFINES ${FTE_LIB_DEFINES};GLQUAKE)
+	ELSE()
+		MESSAGE(WARNING "opengl library NOT available. Will depend upon vulkan.")
+		SET(FTE_LIB_DEFINES ${FTE_LIB_DEFINES};NO_OPENGL)
+	ENDIF()
+ENDIF()"""
+
+replace_once(ENGINE / "CMakeLists.txt", cmake_old, cmake_new)
+replace_once(
+    ENGINE / "engine" / "gl" / "gl_viddroid.c",
+    "	return VK_Init(info, extnames, VKVID_CreateSurface, NULL);",
+    "	return VK_Init(info, extnames, 1, VKVID_CreateSurface, NULL);",
+)
+print("FTEQW Android compatibility patches are ready.")

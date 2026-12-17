@@ -46,6 +46,9 @@ jobs:
             "cmake;3.22.1" \
             "ndk;27.2.12479018"
 
+      - name: Apply Android GLES compatibility patches
+        run: python3 scripts/patch_fte_android.py
+
       - name: Verify submodule and Android configuration
         run: python3 scripts/verify_project.py
 

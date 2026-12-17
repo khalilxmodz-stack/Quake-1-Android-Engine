@@ -22,7 +22,8 @@ android {
 
         externalNativeBuild {
             cmake {
-                arguments "-DFTE_ENGINE_FTEDROID=ON", "-DCMAKE_BUILD_TYPE=Release"
+                targets "ftedroid"
+                arguments "-DFTE_ENGINE_FTEDROID=ON"
             }
         }
     }
