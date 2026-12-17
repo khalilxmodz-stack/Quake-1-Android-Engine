@@ -2,13 +2,13 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-ANDROID_SDK_ROOT="\${ANDROID_SDK_ROOT:-\${ANDROID_HOME:-}}"
+ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
 if [[ -z "$ANDROID_SDK_ROOT" ]]; then
   echo "ANDROID_SDK_ROOT/ANDROID_HOME is not set" >&2
   exit 1
 fi
 
-NDK_VERSION="\${ANDROID_NDK_VERSION:-27.2.12479018}"
+NDK_VERSION="${ANDROID_NDK_VERSION:-27.2.12479018}"
 NDK_ROOT="$ANDROID_SDK_ROOT/ndk/$NDK_VERSION"
 TOOLCHAIN_FILE="$NDK_ROOT/build/cmake/android.toolchain.cmake"
 CMAKE_BIN="$ANDROID_SDK_ROOT/cmake/3.22.1/bin/cmake"
