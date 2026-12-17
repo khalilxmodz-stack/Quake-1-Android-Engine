@@ -43,7 +43,7 @@ checks = {
     "Updated Vulkan initializer": "VK_Init(info, extnames, 1, VKVID_CreateSurface, NULL)" in video,
     "Android GL caption declaration": "void GLVID_SetCaption(const char *caption)" in video and "const const char" not in video,
     "Android QuakeC switch macros use safe Android branch": "#if (__GNUC__ >= 4) && !defined(ANDROID)" in progsint,
-    "CL_Disconnect indentation is warning-free": any(line == "\\tCL_Disconnect_f ();" for line in clmain.splitlines()),
+    "CL_Disconnect indentation is warning-free": any(line == "\tCL_Disconnect_f ();" for line in clmain.splitlines()),
     "Known legacy warning handling": all(flag in cmake for flag in (
         "-Wno-error=constant-conversion",
         "-Wno-error=tautological-constant-out-of-range-compare",
