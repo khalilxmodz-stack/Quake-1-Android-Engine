@@ -33,10 +33,10 @@ public final class QuakeTouchOverlay extends View {
         return value * getResources().getDisplayMetrics().density;
     }
 
-    private float padX() { return getWidth() * 0.16f; }
+    private float padX() { return getWidth() * 0.20f; }
     private float padY() { return getHeight() * 0.70f; }
-    private float padRadius() { return dp(76); }
-    private float actionRadius() { return dp(43); }
+    private float padRadius() { return dp(112); }
+    private float actionRadius() { return dp(60); }
 
     private int hitTest(float x, float y) {
         float px = padX();
@@ -164,7 +164,7 @@ public final class QuakeTouchOverlay extends View {
         canvas.drawCircle(x, y, radius, paint);
         paint.setStyle(Paint.Style.FILL);
         paint.setTextAlign(Paint.Align.CENTER);
-        paint.setTextSize(dp(15));
+        paint.setTextSize(dp(17));
         paint.setFakeBoldText(true);
         paint.setColor(0xFFFFFFFF);
         canvas.drawText(label, x, y + dp(5), paint);
@@ -178,10 +178,10 @@ public final class QuakeTouchOverlay extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-        float r = dp(27);
+        float r = dp(40);
         float px = padX();
         float py = padY();
-        drawButton(canvas, px, py - r * 1.9f, r, "▲", isPressed(KeyEvent.KEYCODE_W));
+        drawButton(canvas, px, py - r * 1.82f, r, "▲", isPressed(KeyEvent.KEYCODE_W));
         drawButton(canvas, px, py + r * 1.9f, r, "▼", isPressed(KeyEvent.KEYCODE_S));
         drawButton(canvas, px - r * 1.9f, py, r, "◀", isPressed(KeyEvent.KEYCODE_A));
         drawButton(canvas, px + r * 1.9f, py, r, "▶", isPressed(KeyEvent.KEYCODE_D));
