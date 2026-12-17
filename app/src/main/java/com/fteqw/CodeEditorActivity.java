@@ -278,23 +278,137 @@ public class CodeEditorActivity extends Activity {
         });
     }
 
+    private boolean isQuakeCFile(File file) {
+        if (file == null) return false;
+        String name = file.getName().toLowerCase(Locale.ROOT);
+        return name.endsWith(".qc") || name.endsWith(".src");
+    }
+
     private void startBuild() {
         saveFile();
         if (projectRoot == null || !new File(projectRoot, "CMakeLists.txt").isFile()) {
             Toast.makeText(this, "code_q source project is missing.", Toast.LENGTH_LONG).show();
             return;
         }
+        if (selectedFile == null) {
+            Toast.makeText(this, "Choose a .qc, .src, .c or .cpp source file first.", Toast.LENGTH_LONG).show();
+            return;
+        }
         buildButton.setEnabled(false);
-        buildLogView.setText("Starting Android build...");
+        buildLogView.setText("Starting build...");
         executor.execute(() -> {
             try {
-                buildFullEngine();
+                if (isQuakeCFile(selectedFile)) {
+                    buildQuakeC();
+                } else {
+                    buildFullEngine();
+                }
             } catch (Exception e) {
                 appendLog("BUILD ERROR: " + e.getMessage());
             } finally {
                 runOnUiThread(() -> buildButton.setEnabled(true));
             }
         });
+    }
+
+    private File extractFteqcc() throws Exception {
+        File binDirectory = new File(getFilesDir(), "bin");
+        if (!binDirectory.exists() && !binDirectory.mkdirs()) {
+            throw new Exception("Cannot create private compiler folder.");
+        }
+        File compiler = new File(binDirectory, "fteqcc");
+        if (!compiler.isFile() || compiler.length() == 0) {
+            appendLog("Installing bundled ARMv7 FTEQCC compiler...");
+            File temporary = new File(binDirectory, "fteqcc.tmp");
+            try (InputStream input = getAssets().open("bin/armeabi-v7a/fteqcc");
+                 FileOutputStream output = new FileOutputStream(temporary)) {
+                byte[] buffer = new byte[64 * 1024];
+                int count;
+                while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+                output.getFD().sync();
+            } catch (Exception error) {
+                temporary.delete();
+                throw new Exception("The APK does not contain the ARMv7 FTEQCC compiler. Install the latest build.", error);
+            }
+            if (compiler.exists() && !compiler.delete()) {
+                temporary.delete();
+                throw new Exception("Cannot replace the old FTEQCC compiler.");
+            }
+            if (!temporary.renameTo(compiler)) {
+                temporary.delete();
+                throw new Exception("Cannot install FTEQCC compiler.");
+            }
+        }
+        if (!compiler.canExecute() && !compiler.setExecutable(true, true)) {
+            throw new Exception("Android refused execute permission for FTEQCC.");
+        }
+        return compiler;
+    }
+
+    private File findQuakeCSourceDefinition() {
+        if (selectedFile == null) return null;
+        String selectedName = selectedFile.getName().toLowerCase(Locale.ROOT);
+        if (selectedName.endsWith(".src")) return selectedFile;
+
+        String rootPath = projectRoot.getAbsolutePath();
+        File directory = selectedFile.getParentFile();
+        String[] definitions = {"progs.src", "csprogs.src", "ssqc.src", "menu.src"};
+        while (directory != null && directory.getAbsolutePath().startsWith(rootPath)) {
+            for (String definition : definitions) {
+                File candidate = new File(directory, definition);
+                if (candidate.isFile()) return candidate;
+            }
+            if (directory.equals(projectRoot)) break;
+            directory = directory.getParentFile();
+        }
+        File defaultProject = new File(projectRoot, "quakec/basemod/progs.src");
+        return defaultProject.isFile() ? defaultProject : null;
+    }
+
+    private void buildQuakeC() throws Exception {
+        File sourceDefinition = findQuakeCSourceDefinition();
+        if (sourceDefinition == null) {
+            throw new Exception("No progs.src/csprogs.src manifest was found above the selected QuakeC file.");
+        }
+        File compiler = extractFteqcc();
+        File outputDirectory = new File(projectRoot,
+                "build-output/" + sourceDefinition.getParentFile().getName());
+        if (!outputDirectory.exists() && !outputDirectory.mkdirs()) {
+            throw new Exception("Cannot create QuakeC output folder.");
+        }
+
+        String manifestName = sourceDefinition.getName().toLowerCase(Locale.ROOT);
+        String outputName = manifestName.equals("csprogs.src") ? "csprogs.dat"
+                : manifestName.equals("menu.src") ? "menu.dat" : "progs.dat";
+        File compiled = new File(outputDirectory, outputName);
+        List<String> command = new ArrayList<>();
+        command.add(compiler.getAbsolutePath());
+        command.add("-srcfile");
+        command.add(sourceDefinition.getName());
+        command.add("-o");
+        command.add(compiled.getAbsolutePath());
+
+        appendLog("QuakeC source: " + projectRoot.toURI().relativize(sourceDefinition.toURI()).getPath());
+        appendLog("Compiler: ARMv7 FTEQCC");
+        runCommandAt(command, toolchainRoot, "Compile QuakeC", sourceDefinition.getParentFile());
+        if (!compiled.isFile() || compiled.length() == 0) {
+            throw new Exception("FTEQCC returned success but did not create " + outputName);
+        }
+
+        String sourcePath = sourceDefinition.getAbsolutePath().replace('\\\\', '/');
+        if (sourcePath.contains("/quakec/basemod/") && outputName.equals("progs.dat")) {
+            File external = getExternalFilesDir(null);
+            if (external == null) external = getFilesDir();
+            File id1 = new File(external, "id1");
+            if (!id1.exists() && !id1.mkdirs()) throw new Exception("Cannot create the game id1 folder.");
+            File liveProgs = new File(id1, "progs.dat");
+            copyFile(compiled, liveProgs);
+            appendLog("GAME DATA UPDATED: " + liveProgs.getAbsolutePath());
+            appendLog("The edited QuakeC gameplay code will be used the next time Quake starts.");
+        } else {
+            appendLog("COMPILE SUCCESS: " + compiled.getAbsolutePath());
+            appendLog("This source target was compiled in code_q; it was not copied into the base id1 game folder.");
+        }
     }
 
     private File findNamed(File root, String name) {
@@ -406,13 +520,17 @@ public class CodeEditorActivity extends Activity {
     }
 
     private void runCommand(List<String> command, File toolchain, String label) throws Exception {
+        runCommandAt(command, toolchain, label, projectRoot);
+    }
+
+    private void runCommandAt(List<String> command, File toolchain, String label, File workingDirectory) throws Exception {
         appendLog("== " + label + " ==");
         StringBuilder cmd = new StringBuilder();
         for (String part : command) cmd.append(part).append(' ');
         appendLog(cmd.toString());
 
         ProcessBuilder builder = new ProcessBuilder(command);
-        builder.directory(projectRoot);
+        builder.directory(workingDirectory != null ? workingDirectory : projectRoot);
         String oldPath = builder.environment().get("PATH");
         File bin = new File(toolchain, "usr/bin");
         builder.environment().put("PATH", bin.getAbsolutePath() + File.pathSeparator
