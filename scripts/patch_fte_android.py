@@ -96,9 +96,14 @@ replace_once(
     "\t#if (__GNUC__ >= 4)\n\t\t#define safeswitch",
     "\t#if (__GNUC__ >= 4) && !defined(ANDROID)\n\t\t#define safeswitch",
 )
-replace_once(
-    ENGINE / "engine" / "client" / "cl_main.c",
-    "\t\tCL_Disconnect_f ();",
-    "\tCL_Disconnect_f ();",
-)
+clmain_path = ENGINE / "engine" / "client" / "cl_main.c"
+clmain_source = clmain_path.read_text(encoding="utf-8").replace("\r\n", "\n")
+old_line = "\t\tCL_Disconnect_f ();"
+new_line = "\tCL_Disconnect_f ();"
+if old_line in clmain_source:
+    clmain_source = clmain_source.replace(old_line, new_line, 1)
+elif new_line not in clmain_source.splitlines():
+    raise SystemExit("Could not find the Android client disconnect line")
+clmain_path.write_text(clmain_source, encoding="utf-8")
+print("[PATCHED] third_party/fteqw/engine/client/cl_main.c")
 print("FTEQW Android compatibility patches are ready.")
