@@ -231,7 +231,7 @@ replace_once(
 replace_once(
     activity_path,
     """private NativeContentView mNativeContentView;""",
-    """private NativeContentView mNativeContentView;
+    """private android.view.SurfaceView mGameSurface;
 \tprivate QuakeTouchOverlay mTouchOverlay;""",
 )
 replace_once(
@@ -240,23 +240,28 @@ replace_once(
 \t\tgetWindow().takeSurface(this);""",
     """\t\tsuper.onCreate(savedInstanceState);
 \t\tloadEngineLibrary();
-\t\tsetRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
-\t\tgetWindow().getDecorView().setSystemUiVisibility(
-\t\t\t\tandroid.view.View.SYSTEM_UI_FLAG_FULLSCREEN
-\t\t\t\t| android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-\t\t\t\t| android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-\t\t\t\t| android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-\t\t\t\t| android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-\t\t\t\t| android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
-\t\tgetWindow().takeSurface(this);""",
+\t\tsetRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);""",
 )
 replace_once(
     activity_path,
-    """\t\tmNativeContentView = new NativeContentView(this);
-\t\tmNativeContentView.mActivity = this;
-\t\tsetContentView(mNativeContentView);
-\t\tmNativeContentView.requestFocus();
-\t\tmNativeContentView.getViewTreeObserver().addOnGlobalLayoutListener(this);""",
+    """\t\tandroid.widget.FrameLayout gameFrame = new android.widget.FrameLayout(this);
+\t\tmGameSurface = new android.view.SurfaceView(this);
+\t\tmGameSurface.setFocusable(true);
+\t\tmGameSurface.setFocusableInTouchMode(true);
+\t\tmGameSurface.getHolder().setFormat(android.graphics.PixelFormat.RGB_565);
+\t\tmGameSurface.getHolder().addCallback(this);
+\t\tgameFrame.addView(mGameSurface, new android.widget.FrameLayout.LayoutParams(
+\t\t\t\tandroid.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+\t\t\t\tandroid.widget.FrameLayout.LayoutParams.MATCH_PARENT));
+\t\tmTouchOverlay = new QuakeTouchOverlay(this);
+\t\tmTouchOverlay.setVisibility(android.view.View.VISIBLE);
+\t\tgameFrame.addView(mTouchOverlay, new android.widget.FrameLayout.LayoutParams(
+\t\t\t\tandroid.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+\t\t\t\tandroid.widget.FrameLayout.LayoutParams.MATCH_PARENT));
+\t\tsetContentView(gameFrame);
+\t\tmGameSurface.requestFocus();
+\t\tgameFrame.getViewTreeObserver().addOnGlobalLayoutListener(this);
+\t\tapplyImmersiveMode();""",
     """\t\tmNativeContentView = new NativeContentView(this);
 \t\tmNativeContentView.mActivity = this;
 \t\tandroid.widget.FrameLayout gameFrame = new android.widget.FrameLayout(this);
@@ -284,6 +289,30 @@ replace_once(
 \t\treturn motionEvent(event);
 \t}""",
 )
+replace_once(
+    activity_path,
+    """\t//random helpers""",
+    """\tprivate void applyImmersiveMode()
+\t{
+\t\tgetWindow().getDecorView().setSystemUiVisibility(
+\t\t\t\tandroid.view.View.SYSTEM_UI_FLAG_FULLSCREEN
+\t\t\t\t| android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+\t\t\t\t| android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+\t\t\t\t| android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+\t\t\t\t| android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+\t\t\t\t| android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
+\t}
+\t@Override
+\tpublic void onWindowFocusChanged(boolean hasFocus)
+\t{
+\t\tsuper.onWindowFocusChanged(hasFocus);
+\t\tif (hasFocus)
+\t\t\tapplyImmersiveMode();
+\t}
+
+\t//random helpers""",
+)
+
 replace_once(
     activity_path,
     """\tprivate boolean motionEvent(MotionEvent event)
