@@ -5,12 +5,13 @@ An ARMv7 Android port built around the open-source FTEQW engine. The project tar
 ## Features
 
 - Native FTEQW engine with OpenGL ES rendering and Android audio support.
-- Landscape-only gameplay with immersive full-screen mode.
-- On-screen movement pad, look area, Fire and Jump controls.
+- Sensor-landscape gameplay with immersive full-screen mode; both left- and right-facing landscape orientations are accepted.
+- Enlarged on-screen movement pad, look area, Fire and Jump controls.
 - PAK import through Android's Storage Access Framework.
 - A packaged `code_q` source workspace containing native engine C/C++ sources, headers, QuakeC gameplay scripts, and build metadata.
 - In-app source editor with file browser, Save, and Build actions.
-- Clang NDK folder import for on-device compilation attempts.
+- Clang NDK folder import for on-device C/C++ compilation attempts.
+- Bundled ARMv7 FTEQCC executable for compiling QuakeC gameplay scripts on the phone.
 - GitHub Actions build for the ARMv7 debug APK.
 
 ## Game data
@@ -61,17 +62,15 @@ The app copies the selected folder into its private files area and marks compile
 
 ## Build button and build requirements
 
-The editor's **Build** button looks for all of the following in the imported toolchain:
+The **Build** button chooses the compiler based on the selected file:
 
-1. An executable `clang` and `clang++`.
-2. An executable `cmake`.
-3. A compatible Android NDK CMake toolchain file named `android.toolchain.cmake`.
+- For `.qc` or `.src`, it uses the ARMv7 FTEQCC compiler bundled in the APK. It finds the nearest `progs.src`, `csprogs.src`, `ssqc.src`, or `menu.src` manifest and compiles that QuakeC project. When the selected project is `quakec/basemod`, the resulting `progs.dat` is copied to the game's `id1` folder so the next game launch uses the updated gameplay code.
+- For `.c`, `.cpp`, `.cc`, or `.cxx`, it attempts a complete Android engine rebuild when the imported toolchain contains executable CMake and a compatible `android.toolchain.cmake` file. The rebuilt `libftedroid.so` is saved privately and loaded on the next launch.
+- If the C/C++ toolchain does not contain CMake and the Android NDK CMake toolchain file, the editor can compile only the selected translation unit to an object file as a compiler check. An object file is not a complete engine and is not loaded by the game.
 
-When all three are available, the app configures the project for `armeabi-v7a`, builds the `ftedroid` native library, and stores the resulting `libftedroid.so` in the app's private `compiled_engine` folder. The next game launch loads that rebuilt library instead of the APK's default native library.
+The **Import Clang NDK** action provides the Clang compiler/sysroot used for native C/C++ work. FTEQCC is packaged separately for the phone's ARMv7 ABI, so QuakeC builds do not require the user to provide another compiler.
 
-When CMake or the Android toolchain file is missing, Build falls back to compiling the currently selected `.c`, `.cpp`, `.cc`, or `.cxx` file into an object file as a compiler check. This object file is **not** a complete game build and is not loaded by the engine. QuakeC scripts require the FTEQCC compiler to produce `progs.dat`; the current Android editor does not yet package an on-device FTEQCC compiler.
-
-For an immediate, reproducible APK build, use GitHub Actions as described below. Editing native C/C++ engine files requires rebuilding the native library; editing a source file alone does not change the installed engine.
+For an immediate, reproducible APK build, use GitHub Actions as described below. Editing native C/C++ engine files requires a full native-library rebuild; editing a source file alone does not change the installed engine.
 
 ## Build the Android APK
 
