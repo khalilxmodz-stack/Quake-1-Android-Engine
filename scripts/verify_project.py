@@ -10,6 +10,9 @@ REQUIRED = [
     ROOT / "app/build.gradle",
     ROOT / "app/src/main/AndroidManifest.xml",
     ROOT / "app/src/main/java/com/fteqw/QuakeLauncherActivity.java",
+    ROOT / "app/src/main/java/com/fteqw/CodeEditorActivity.java",
+    ROOT / "app/src/main/java/com/fteqw/QuakeTouchOverlay.java",
+    ROOT / "scripts/package_code_project.py",
     ROOT / "scripts/patch_fte_android.py",
     ENGINE / "CMakeLists.txt",
     ENGINE / "engine/droid/src/com/fteqw/FTENativeActivity.java",
@@ -35,6 +38,9 @@ if missing:
 gradle = (ROOT / "app/build.gradle").read_text(encoding="utf-8")
 manifest = (ROOT / "app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
 launcher = (ROOT / "app/src/main/java/com/fteqw/QuakeLauncherActivity.java").read_text(encoding="utf-8")
+editor = (ROOT / "app/src/main/java/com/fteqw/CodeEditorActivity.java").read_text(encoding="utf-8")
+touch_overlay = (ROOT / "app/src/main/java/com/fteqw/QuakeTouchOverlay.java").read_text(encoding="utf-8")
+patcher = (ROOT / "scripts/patch_fte_android.py").read_text(encoding="utf-8")
 native_activity = (ENGINE / "engine/droid/src/com/fteqw/FTENativeActivity.java").read_text(encoding="utf-8")
 cmake = (ENGINE / "CMakeLists.txt").read_text(encoding="utf-8")
 video = (ENGINE / "engine/gl/gl_viddroid.c").read_text(encoding="utf-8")
@@ -76,7 +82,17 @@ checks = {
         "-Wno-error=unused-but-set-variable",
     )),
     "native engine activity": "com.fteqw.FTENativeActivity" in manifest,
-    "SAF document picker": "ACTION_OPEN_DOCUMENT" in launcher,
+    "SAF PAK document picker": "ACTION_OPEN_DOCUMENT" in launcher,
+    "Clang NDK folder import": "ACTION_OPEN_DOCUMENT_TREE" in launcher and "Import Clang NDK" in launcher,
+    "Source editor entry point": "Open Code Editor" in launcher and "CodeEditorActivity" in manifest,
+    "Editable Quake source project": "code_q" in launcher and "package_code_project.py" in patcher,
+    "Editor supports native C/C++ build": "cmake" in editor and "libftedroid.so" in editor,
+    "Editor discovers imported Clang": "clang++" in editor and "clang-ndk" in editor,
+    "On-screen touch overlay": "QuakeTouchOverlay" in patcher and "sendTouchKey" in patcher and "handleMotionEvent" in touch_overlay,
+    "Touch movement and action bindings": all(key in patcher for key in ("bind w +forward", "bind s +back", "bind mouse1 +attack", "sys_orientation \\"landscape\\"")),
+    "Optional rebuilt native library can be loaded": "compiled_engine/libftedroid.so" in patcher,
+    "Packaged source project root": (ROOT / "app/src/main/assets/code_q/CMakeLists.txt").is_file(),
+    "Packaged QuakeC gameplay source": (ROOT / "app/src/main/assets/code_q/quakec/basemod/weapons.qc").is_file(),
     "Native Activity calls super.onCreate first": native_activity.index("super.onCreate(savedInstanceState);") < native_activity.index("getWindow().takeSurface(this);"),
     "Native Activity calls super.onCreate exactly once": native_activity.count("super.onCreate(savedInstanceState);") == 1,
     "Launcher intent without data URI is safe": "if (intent == null || intent.getData() == null)" in native_activity,
