@@ -49,6 +49,9 @@ jobs:
       - name: Apply Android GLES compatibility patches
         run: python3 scripts/patch_fte_android.py
 
+      - name: Build ARMv7 FTEQCC compiler for on-device QuakeC builds
+        run: bash scripts/build_android_fteqcc.sh
+
       - name: Package editable Quake source workspace
         run: python3 scripts/package_code_project.py
 
