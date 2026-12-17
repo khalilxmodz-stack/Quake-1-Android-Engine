@@ -149,15 +149,15 @@ replace_once(
 replace_once(
     ENGINE / "CMakeLists.txt",
     """\t\tADD_LIBRARY(ftedroid MODULE
-\t\t\t\${FTE_ARCH_FILES}
-\t\t\t\${FTE_COMMON_FILES}
-\t\t\t\${FTE_CLIENT_FILES}
+\t\t\t${FTE_ARCH_FILES}
+\t\t\t${FTE_COMMON_FILES}
+\t\t\t${FTE_CLIENT_FILES}
 \t\t)""",
     """\t\tADD_LIBRARY(ftedroid MODULE
-\t\t\t\${FTE_ARCH_FILES}
-\t\t\t\${FTE_COMMON_FILES}
-\t\t\t\${FTE_CLIENT_FILES}
-\t\t\t\${FTE_SERVER_FILES}
+\t\t\t${FTE_ARCH_FILES}
+\t\t\t${FTE_COMMON_FILES}
+\t\t\t${FTE_CLIENT_FILES}
+\t\t\t${FTE_SERVER_FILES}
 \t\t)""",
 )
 print("FTEQW Android compatibility patches are ready.")
