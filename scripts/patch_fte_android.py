@@ -306,6 +306,19 @@ replace_once(
 )
 
 replace_once(
+    activity_path,
+    """else if (ors.equalsIgnoreCase("landscape"))
+					ori = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE;""",
+    """else if (ors.equalsIgnoreCase("landscape"))
+					ori = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE;""",
+)
+replace_once(
+    activity_path,
+    """\t\tsetRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);""",
+    """\t\tsetRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);""",
+)
+
+replace_once(
     ENGINE / "engine" / "droid" / "fte.cfg",
     """exec touch.cfg""",
     """// The native Android overlay supplies movement, fire, jump and look input.
