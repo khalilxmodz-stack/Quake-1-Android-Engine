@@ -107,6 +107,7 @@ checks = {
     "Landscape supports reverse landscape rotation": "SCREEN_ORIENTATION_SENSOR_LANDSCAPE" in patcher and "screenOrientation=\"sensorLandscape\"" in manifest,
     "ARMv7 FTEQCC asset exists": (ROOT / "app/src/main/assets/bin/armeabi-v7a/fteqcc").is_file(),
     "Touch movement and action bindings": all(key in patcher for key in ("bind w +forward", "bind s +back", "bind mouse1 +attack", 'sys_orientation "landscape"')),
+    "FTEQW renderer rotates its scene and HUD for landscape": 'gl_screenangle "90"' in patcher,
     "Optional rebuilt native library can be loaded": "compiled_engine/libftedroid.so" in patcher,
     "Packaged source project root": (ROOT / "app/src/main/assets/code_q/CMakeLists.txt").is_file(),
     "Packaged QuakeC gameplay source": (ROOT / "app/src/main/assets/code_q/quakec/basemod/weapons.qc").is_file(),
