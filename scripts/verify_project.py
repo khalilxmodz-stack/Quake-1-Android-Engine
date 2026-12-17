@@ -78,6 +78,7 @@ checks = {
     "native engine activity": "com.fteqw.FTENativeActivity" in manifest,
     "SAF document picker": "ACTION_OPEN_DOCUMENT" in launcher,
     "Native Activity calls super.onCreate first": native_activity.index("super.onCreate(savedInstanceState);") < native_activity.index("getWindow().takeSurface(this);"),
+    "Native Activity calls super.onCreate exactly once": native_activity.count("super.onCreate(savedInstanceState);") == 1,
     "Launcher intent without data URI is safe": "if (intent == null || intent.getData() == null)" in native_activity,
     "Content URI scheme uses value equality": 'if ("content".equals(s))' in native_activity,
     "PAK0 import validation": "pak0.pak" in launcher,
