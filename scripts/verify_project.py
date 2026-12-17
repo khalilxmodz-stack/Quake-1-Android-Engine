@@ -43,6 +43,7 @@ pscript = (ENGINE / "engine/client/p_script.c").read_text(encoding="utf-8")
 glbackend = (ENGINE / "engine/gl/gl_backend.c").read_text(encoding="utf-8")
 vkbackend = (ENGINE / "engine/vk/vk_backend.c").read_text(encoding="utf-8")
 glviddroid = (ENGINE / "engine/gl/gl_viddroid.c").read_text(encoding="utf-8")
+sysdroid = (ENGINE / "engine/client/sys_droid.c").read_text(encoding="utf-8")
 
 checks = {
     "ARMv7 ABI filter": "armeabi-v7a" in gradle,
@@ -55,7 +56,11 @@ checks = {
     "Float literals match float fields": "ptype->looks.stretch!=0.05f" in pscript and "ptype->clipbounce != 0.8f" in pscript,
     "OpenGL colour arrays use 16-byte aligned types": "avec4_t pendingcolourflat;" in glbackend and "int cnt, avec4_t *src, avec4_t *dst" in glbackend,
     "Vulkan colour arrays use 16-byte aligned types": "avec4_t *fte_restrict map;" in vkbackend and "avec4_t *dst, const mesh_t *mesh)" in vkbackend,
-    "Android native window has a single definition": "extern ANativeWindow *sys_nativewindow;" in glviddroid and "ANativeWindow *sys_nativewindow;" not in glviddroid,
+    "Android native window has a single definition": (
+        any(line.strip() == "ANativeWindow *sys_nativewindow;" for line in sysdroid.splitlines())
+        and any(line.strip() == "extern ANativeWindow *sys_nativewindow;" for line in glviddroid.splitlines())
+        and not any(line.strip() == "ANativeWindow *sys_nativewindow;" for line in glviddroid.splitlines())
+    ),
     "Known legacy warning handling": all(flag in cmake for flag in (
         "-Wno-error=constant-conversion",
         "-Wno-error=tautological-constant-out-of-range-compare",
