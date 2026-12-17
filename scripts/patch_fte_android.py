@@ -98,12 +98,12 @@ replace_once(
 )
 clmain_path = ENGINE / "engine" / "client" / "cl_main.c"
 clmain_source = clmain_path.read_text(encoding="utf-8").replace("\r\n", "\n")
-old_line = "\t\tCL_Disconnect_f ();"
-new_line = "\tCL_Disconnect_f ();"
-if old_line in clmain_source:
-    clmain_source = clmain_source.replace(old_line, new_line, 1)
-elif new_line not in clmain_source.splitlines():
-    raise SystemExit("Could not find the Android client disconnect line")
+old_context = "#endif*/\n\t\tCL_Disconnect_f ();\n\tCL_BeginServerConnect"
+new_context = "#endif*/\n\tCL_Disconnect_f ();\n\tCL_BeginServerConnect"
+if old_context in clmain_source:
+    clmain_source = clmain_source.replace(old_context, new_context, 1)
+elif new_context not in clmain_source:
+    raise SystemExit("Could not find the Android disconnect context")
 clmain_path.write_text(clmain_source, encoding="utf-8")
 print("[PATCHED] third_party/fteqw/engine/client/cl_main.c")
 print("FTEQW Android compatibility patches are ready.")
