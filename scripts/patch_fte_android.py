@@ -206,3 +206,114 @@ replace_once(
 		String s = intent.getScheme();
 		if ("content".equals(s))""",
 )
+
+
+# Native landscape mode, optional rebuilt engine loading, and an Android touch overlay.
+replace_once(
+    activity_path,
+    """static
+\t{
+\t\tSystem.loadLibrary("ftedroid");\t//registers the methods properly.
+\t}""",
+    """private static boolean sEngineLibraryLoaded;
+\tprivate void loadEngineLibrary()
+\t{
+\t\tif (sEngineLibraryLoaded)
+\t\t\treturn;
+\t\tjava.io.File customEngine = new java.io.File(getFilesDir(), "compiled_engine/libftedroid.so");
+\t\tif (customEngine.isFile())
+\t\t\tSystem.load(customEngine.getAbsolutePath());
+\t\telse
+\t\t\tSystem.loadLibrary("ftedroid");
+\t\tsEngineLibraryLoaded = true;
+\t}""",
+)
+replace_once(
+    activity_path,
+    """private NativeContentView mNativeContentView;""",
+    """private NativeContentView mNativeContentView;
+\tprivate QuakeTouchOverlay mTouchOverlay;""",
+)
+replace_once(
+    activity_path,
+    """\t\tsuper.onCreate(savedInstanceState);
+\t\tgetWindow().takeSurface(this);""",
+    """\t\tsuper.onCreate(savedInstanceState);
+\t\tloadEngineLibrary();
+\t\tsetRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
+\t\tgetWindow().getDecorView().setSystemUiVisibility(
+\t\t\t\tandroid.view.View.SYSTEM_UI_FLAG_FULLSCREEN
+\t\t\t\t| android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+\t\t\t\t| android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+\t\t\t\t| android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+\t\t\t\t| android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+\t\t\t\t| android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
+\t\tgetWindow().takeSurface(this);""",
+)
+replace_once(
+    activity_path,
+    """\t\tmNativeContentView = new NativeContentView(this);
+\t\tmNativeContentView.mActivity = this;
+\t\tsetContentView(mNativeContentView);
+\t\tmNativeContentView.requestFocus();
+\t\tmNativeContentView.getViewTreeObserver().addOnGlobalLayoutListener(this);""",
+    """\t\tmNativeContentView = new NativeContentView(this);
+\t\tmNativeContentView.mActivity = this;
+\t\tandroid.widget.FrameLayout gameFrame = new android.widget.FrameLayout(this);
+\t\tgameFrame.addView(mNativeContentView, new android.widget.FrameLayout.LayoutParams(
+\t\t\t\tandroid.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+\t\t\t\tandroid.widget.FrameLayout.LayoutParams.MATCH_PARENT));
+\t\tmTouchOverlay = new QuakeTouchOverlay(this);
+\t\tgameFrame.addView(mTouchOverlay, new android.widget.FrameLayout.LayoutParams(
+\t\t\t\tandroid.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+\t\t\t\tandroid.widget.FrameLayout.LayoutParams.MATCH_PARENT));
+\t\tsetContentView(gameFrame);
+\t\tmNativeContentView.requestFocus();
+\t\tmNativeContentView.getViewTreeObserver().addOnGlobalLayoutListener(this);""",
+)
+replace_once(
+    activity_path,
+    """\tpublic boolean dispatchTouchEvent(MotionEvent event)
+\t{\t//works when mouse is pressed...
+\t\treturn motionEvent(event);
+\t}""",
+    """\tpublic boolean dispatchTouchEvent(MotionEvent event)
+\t{
+\t\tif (mTouchOverlay != null)
+\t\t\treturn mTouchOverlay.handleMotionEvent(event);
+\t\treturn motionEvent(event);
+\t}""",
+)
+replace_once(
+    activity_path,
+    """\tprivate boolean motionEvent(MotionEvent event)
+\t{""",
+    """\tstatic void sendTouchKey(int deviceId, boolean down, int androidKey)
+\t{
+\t\tkeypress(deviceId, down, androidKey, 0);
+\t}
+\tstatic void sendTouchMouse(int deviceId, int buttons)
+\t{
+\t\tmousepress(deviceId, buttons);
+\t}
+\tstatic void sendTouchMotion(int deviceId, int action, float x, float y, float size)
+\t{
+\t\tmotion(deviceId, action, x, y, 0, size);
+\t}
+
+\tprivate boolean motionEvent(MotionEvent event)
+\t{""",
+)
+
+replace_once(
+    ENGINE / "engine" / "droid" / "fte.cfg",
+    """exec touch.cfg""",
+    """// The native Android overlay supplies movement, fire, jump and look input.
+sys_orientation "landscape"
+bind w +forward
+bind s +back
+bind a +moveleft
+bind d +moveright
+bind mouse1 +attack
+bind mouse2 +jump""",
+)
