@@ -378,6 +378,12 @@ replace_once(
 
 replace_once(
     ENGINE / "engine" / "gl" / "gl_viddroid.c",
+    "extern cvar_t vid_vsync;",
+    "extern cvar_t vid_vsync;\nextern cvar_t sys_orientation;",
+)
+
+replace_once(
+    ENGINE / "engine" / "gl" / "gl_viddroid.c",
     """\tif (!sys_nativewindow)
 \t{
 \t\tSys_Printf("GLVID_Init failed: no window known yet\\n");
@@ -396,7 +402,7 @@ replace_once(
 \t// switched to landscape. Correct producer buffers before creating EGL.
 \tint nativeWidth = ANativeWindow_getWidth(sys_nativewindow);
 \tint nativeHeight = ANativeWindow_getHeight(sys_nativewindow);
-\tif (sys_orientation.string && !Q_strcasecmp(sys_orientation.string, "landscape")
+\tif (sys_orientation.string && !strcmp(sys_orientation.string, "landscape")
 \t\t\t&& nativeWidth > 0 && nativeHeight > nativeWidth)
 \t{
 \t\tint nativeFormat = ANativeWindow_getFormat(sys_nativewindow);
@@ -422,7 +428,7 @@ replace_once(
     """\teglQuerySurface(sys_display, sys_surface, EGL_WIDTH, &w);
 \teglQuerySurface(sys_display, sys_surface, EGL_HEIGHT, &h);
 \tSys_Printf("Android EGL surface after orientation correction: %dx%d\\n", w, h);
-\tif (sys_orientation.string && !Q_strcasecmp(sys_orientation.string, "landscape") && w < h)
+\tif (sys_orientation.string && !strcmp(sys_orientation.string, "landscape") && w < h)
 \t\tSys_Printf("WARNING: EGL surface is still portrait despite landscape request (%dx%d).\\n", w, h);
 \tvid.pixelwidth = w;
 \tvid.pixelheight = h;""",
