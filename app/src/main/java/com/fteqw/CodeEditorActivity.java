@@ -163,9 +163,9 @@ public class CodeEditorActivity extends Activity {
     private void openInitialFile() {
         if (!projectRoot.isDirectory()) return;
         String[] preferred = {
-                "quakec/basemod/weapons.qc",
                 "engine/client/cl_input.c",
-                "engine/client/cl_main.c"
+                "engine/client/cl_main.c",
+                "quakec/basemod/weapons.qc"
         };
         for (String path : preferred) {
             File candidate = new File(projectRoot, path);
@@ -189,7 +189,7 @@ public class CodeEditorActivity extends Activity {
     private void collect(File dir, List<File> out) {
         File[] files = dir.listFiles();
         if (files == null) return;
-        java.util.Arrays.sort(files, Comparator.comparing(File::getName, String.CASE_INSENSITIVE_ORDER));
+        java.util.Arrays.sort(files, (a, b) -> a.getName().compareToIgnoreCase(b.getName()));
         for (File f : files) {
             if (f.isDirectory()) {
                 String name = f.getName();
@@ -328,11 +328,9 @@ public class CodeEditorActivity extends Activity {
         makeExecutable(clang);
         makeExecutable(clangxx);
         if (cmake == null || androidToolchain == null) {
-            appendLog("The imported package has Clang, but full engine build also needs:");
-            appendLog("- an executable cmake binary");
-            appendLog("- android.toolchain.cmake from a compatible Android NDK");
-            appendLog("This toolchain package does not currently expose both required files.");
-            appendLog("No game binary was produced. The code editor and source saving still work.");
+            appendLog("Full engine build needs executable CMake and android.toolchain.cmake.");
+            appendLog("Trying a single-file Clang build check for the selected C/C++ source instead.");
+            compileSelectedSource(clang, clangxx);
             return;
         }
         makeExecutable(cmake);
@@ -366,6 +364,45 @@ public class CodeEditorActivity extends Activity {
         copyFile(library, output);
         appendLog("SUCCESS: custom engine saved to " + output.getAbsolutePath());
         appendLog("Restart Quake to load the rebuilt engine.");
+    }
+
+    private void compileSelectedSource(File clang, File clangxx) throws Exception {
+        if (selectedFile == null) throw new Exception("Choose a C or C++ source file first.");
+        String name = selectedFile.getName().toLowerCase(Locale.ROOT);
+        boolean cpp = name.endsWith(".cpp") || name.endsWith(".cc") || name.endsWith(".cxx");
+        if (!cpp && !name.endsWith(".c")) {
+            if (name.endsWith(".qc")) throw new Exception("QuakeC gameplay scripts need FTEQCC; this is not a C/C++ translation unit.");
+            throw new Exception("Select a .c, .cpp, .cc or .cxx file for a Clang object build.");
+        }
+        File compiler = cpp ? clangxx : clang;
+        File objectDir = new File(projectRoot, "build-objects");
+        if (!objectDir.exists() && !objectDir.mkdirs()) throw new Exception("Cannot create object output folder.");
+        String relative = projectRoot.toURI().relativize(selectedFile.toURI()).getPath().replace('/', '_');
+        File output = new File(objectDir, relative + ".o");
+        List<String> command = new ArrayList<>();
+        command.add(compiler.getAbsolutePath());
+        command.add("-target"); command.add("armv7a-linux-androideabi23");
+        File sysroot = new File(toolchainRoot, "usr/arm-linux-androideabi");
+        if (sysroot.isDirectory()) command.add("--sysroot=" + sysroot.getAbsolutePath());
+        command.add("-DANDROID=1");
+        command.add("-fPIC");
+        command.add("-c");
+        File engineRoot = new File(projectRoot, "engine");
+        addIncludeDirectories(engineRoot, command);
+        command.add("-I"); command.add(projectRoot.getAbsolutePath());
+        command.add(selectedFile.getAbsolutePath());
+        command.add("-o"); command.add(output.getAbsolutePath());
+        runCommand(command, toolchainRoot, "Compile selected source file");
+        appendLog("OBJECT SUCCESS: " + output.getAbsolutePath());
+        appendLog("This .o validates one translation unit; it is not a rebuilt Quake engine APK/library.");
+    }
+
+    private void addIncludeDirectories(File directory, List<String> command) {
+        if (directory == null || !directory.isDirectory()) return;
+        command.add("-I"); command.add(directory.getAbsolutePath());
+        File[] children = directory.listFiles();
+        if (children == null) return;
+        for (File child : children) if (child.isDirectory()) addIncludeDirectories(child, command);
     }
 
     private void runCommand(List<String> command, File toolchain, String label) throws Exception {
