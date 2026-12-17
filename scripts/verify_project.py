@@ -17,6 +17,7 @@ REQUIRED = [
     ENGINE / "engine/gl/gl_viddroid.c",
     ENGINE / "engine/common/bothdefs.h",
     ENGINE / "engine/qclib/progsint.h",
+    ENGINE / "engine/client/cl_main.c",
 ]
 
 missing = [str(path.relative_to(ROOT)) for path in REQUIRED if not path.is_file()]
@@ -33,6 +34,7 @@ cmake = (ENGINE / "CMakeLists.txt").read_text(encoding="utf-8")
 video = (ENGINE / "engine/gl/gl_viddroid.c").read_text(encoding="utf-8")
 bothdefs = (ENGINE / "engine/common/bothdefs.h").read_text(encoding="utf-8")
 progsint = (ENGINE / "engine/qclib/progsint.h").read_text(encoding="utf-8")
+clmain = (ENGINE / "engine/client/cl_main.c").read_text(encoding="utf-8")
 
 checks = {
     "ARMv7 ABI filter": "armeabi-v7a" in gradle,
@@ -41,6 +43,7 @@ checks = {
     "Updated Vulkan initializer": "VK_Init(info, extnames, 1, VKVID_CreateSurface, NULL)" in video,
     "Android GL caption declaration": "void GLVID_SetCaption(const char *caption)" in video and "const const char" not in video,
     "Android QuakeC switch macros use safe Android branch": "#if (__GNUC__ >= 4) && !defined(ANDROID)" in progsint,
+    "CL_Disconnect indentation is warning-free": "\\n\\tCL_Disconnect_f ();\\n\\tCL_BeginServerConnect" in clmain,
     "Known legacy warning handling": all(flag in cmake for flag in (
         "-Wno-error=constant-conversion",
         "-Wno-error=tautological-constant-out-of-range-compare",

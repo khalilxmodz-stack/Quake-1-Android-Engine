@@ -96,4 +96,9 @@ replace_once(
     "\t#if (__GNUC__ >= 4)\n\t\t#define safeswitch",
     "\t#if (__GNUC__ >= 4) && !defined(ANDROID)\n\t\t#define safeswitch",
 )
+replace_once(
+    ENGINE / "engine" / "client" / "cl_main.c",
+    "\t\tCL_Disconnect_f ();",
+    "\tCL_Disconnect_f ();",
+)
 print("FTEQW Android compatibility patches are ready.")
