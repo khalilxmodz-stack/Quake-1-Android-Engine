@@ -191,8 +191,9 @@ replace_once(
 	}
 	
 	//random helpers""",
-    """	}
-	
+    """		// super.onCreate(savedInstanceState) is called at the start.
+	}
+
 	//random helpers""",
 )
 replace_once(
