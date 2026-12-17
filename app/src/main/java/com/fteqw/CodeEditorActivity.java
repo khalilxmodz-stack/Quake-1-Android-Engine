@@ -395,7 +395,7 @@ public class CodeEditorActivity extends Activity {
             throw new Exception("FTEQCC returned success but did not create " + outputName);
         }
 
-        String sourcePath = sourceDefinition.getAbsolutePath().replace('\\\\', '/');
+        String sourcePath = sourceDefinition.getAbsolutePath().replace(File.separatorChar, '/');
         if (sourcePath.contains("/quakec/basemod/") && outputName.equals("progs.dat")) {
             File external = getExternalFilesDir(null);
             if (external == null) external = getFilesDir();
