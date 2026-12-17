@@ -24,6 +24,11 @@
         </activity>
 
         <activity
+            android:name="com.fteqw.CodeEditorActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <activity
             android:name="com.fteqw.FTENativeActivity"
             android:configChanges="keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"
