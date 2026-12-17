@@ -30,8 +30,7 @@ android {
     sourceSets {
         main {
             java.srcDirs += [new File(fteRoot, "engine/droid/src")]
-            res.srcDirs += [new File(fteRoot, "engine/droid/res")]
-            assets.srcDirs += [fteRoot]
+            assets.srcDirs += [new File(fteRoot, "engine/droid")]
         }
     }
 
