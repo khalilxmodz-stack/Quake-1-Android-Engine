@@ -72,4 +72,9 @@ replace_once(
 	#endif
 #endif""",
 )
+replace_once(
+    ENGINE / "engine" / "gl" / "gl_viddroid.c",
+    "void GLVID_SetCaption(const const char *caption)",
+    "void GLVID_SetCaption(const char *caption)",
+)
 print("FTEQW Android compatibility patches are ready.")
