@@ -315,6 +315,21 @@ replace_once(
 
 replace_once(
     activity_path,
+    """\tpublic void surfaceChanged(android.view.SurfaceHolder holder, int format, int width, int height)
+\t{
+\t\tsurfacechange(true, true, holder, holder.getSurface());
+\t}""",
+    """\tpublic void surfaceChanged(android.view.SurfaceHolder holder, int format, int width, int height)
+\t{
+\t\tandroid.util.Log.i("FTEDroid", "Game SurfaceView size: " + width + "x" + height);
+\t\tif (width < height)
+\t\t\tandroid.util.Log.e("FTEDroid", "Landscape activity received a portrait SurfaceView; checking orientation/layout.");
+\t\tsurfacechange(true, true, holder, holder.getSurface());
+\t}""",
+)
+
+replace_once(
+    activity_path,
     """\tprivate boolean motionEvent(MotionEvent event)
 \t{""",
     """\tstatic void sendTouchKey(int deviceId, boolean down, int androidKey)
