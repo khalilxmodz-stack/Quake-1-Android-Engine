@@ -171,3 +171,37 @@ elif new_sound_decl not in sound_lines:
 sound_path.write_text("\n".join(sound_lines) + "\n", encoding="utf-8")
 print("[PATCHED] third_party/fteqw/engine/client/snd_droid.c")
 print("FTEQW Android compatibility patches are ready.")
+
+# Keep the launcher entry path safe when Android starts the Activity with ACTION_MAIN
+# (which has no file URI). The upstream code previously passed null to a JNI String.
+activity_path = ENGINE / "engine" / "droid" / "src" / "com" / "fteqw" / "FTENativeActivity.java"
+replace_once(
+    activity_path,
+    """protected void onCreate(android.os.Bundle savedInstanceState)
+	{
+		getWindow().takeSurface(this);""",
+    """protected void onCreate(android.os.Bundle savedInstanceState)
+	{
+		super.onCreate(savedInstanceState);
+		getWindow().takeSurface(this);""",
+)
+replace_once(
+    activity_path,
+    """		super.onCreate(savedInstanceState);
+	}
+	
+	//random helpers""",
+    """	}
+	
+	//random helpers""",
+)
+replace_once(
+    activity_path,
+    """		String s = intent.getScheme();
+		if (s=="content")""",
+    """		// The launcher starts without a data URI; never pass null into JNI.
+		if (intent == null || intent.getData() == null)
+			return;
+		String s = intent.getScheme();
+		if ("content".equals(s))""",
+)
