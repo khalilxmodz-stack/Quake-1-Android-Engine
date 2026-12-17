@@ -473,6 +473,8 @@ replace_once(
     """exec touch.cfg""",
     """// The native Android overlay supplies movement, fire, jump and look input.
 sys_orientation "landscape"
+// FTEQW must rotate its own 3D view and 2D HUD to match the landscape Android frame.
+gl_screenangle "90"
 bind w +forward
 bind s +back
 bind a +moveleft
