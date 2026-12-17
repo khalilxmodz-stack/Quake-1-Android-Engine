@@ -377,6 +377,21 @@ replace_once(
 )
 
 replace_once(
+    ENGINE / "engine" / "client" / "sys_droid.c",
+    """\t\tHost_Init(&parms);
+\t\tSys_Printf("Host Inited\\n");""",
+    """\t\tHost_Init(&parms);
+\t\t// User config files can restore a portrait screen angle. Force the
+\t\t// landscape rotation after Host_Init has loaded all saved configs.
+\t\tcvar_t *screenAngle = Cvar_FindVar("gl_screenangle");
+\t\tif (screenAngle)
+\t\t\tCvar_ForceSet(screenAngle, "90");
+\t\telse
+\t\t\tSys_Printf("WARNING: gl_screenangle cvar was not registered.\\n");
+\t\tSys_Printf("Host Inited\\n");""",
+)
+
+replace_once(
     ENGINE / "engine" / "gl" / "gl_viddroid.c",
     "extern cvar_t vid_vsync;",
     "extern cvar_t vid_vsync;\nextern cvar_t sys_orientation;",
