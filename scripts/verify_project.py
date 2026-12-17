@@ -61,11 +61,11 @@ checks = {
     "OpenGL colour arrays use 16-byte aligned types": "avec4_t pendingcolourflat;" in glbackend and "int cnt, avec4_t *src, avec4_t *dst" in glbackend,
     "Vulkan colour arrays use 16-byte aligned types": "avec4_t *fte_restrict map;" in vkbackend and "avec4_t *dst, const mesh_t *mesh)" in vkbackend,
     "Android native window has a single definition": (
-    "Android sound status flag is defined once": "int sys_soundflags;" in sysdroid and "extern int sys_soundflags;" in snddroid,
         any(line.strip() == "ANativeWindow *sys_nativewindow;" for line in sysdroid.splitlines())
         and any(line.strip() == "extern ANativeWindow *sys_nativewindow;" for line in glviddroid.splitlines())
         and not any(line.strip() == "ANativeWindow *sys_nativewindow;" for line in glviddroid.splitlines())
     ),
+    "Android sound status flag is defined once": "int sys_soundflags;" in snddroid and "extern int sys_soundflags;" not in snddroid,
     "Known legacy warning handling": all(flag in cmake for flag in (
         "-Wno-error=constant-conversion",
         "-Wno-error=tautological-constant-out-of-range-compare",

@@ -161,8 +161,8 @@ replace_once(
 \t\t)""",
 )
 replace_once(
-    ENGINE / "engine" / "client" / "sys_droid.c",
-    "ANativeWindow *sys_nativewindow;",
-    "ANativeWindow *sys_nativewindow;\nint sys_soundflags;",
+    ENGINE / "engine" / "client" / "snd_droid.c",
+    "extern int sys_soundflags;",
+    "int sys_soundflags;",
 )
 print("FTEQW Android compatibility patches are ready.")
