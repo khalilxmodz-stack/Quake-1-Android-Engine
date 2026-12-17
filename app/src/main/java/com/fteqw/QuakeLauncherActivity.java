@@ -9,6 +9,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
+import android.provider.DocumentsContract;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
@@ -27,6 +28,7 @@ import java.util.Locale;
 
 public class QuakeLauncherActivity extends Activity {
     private static final int REQUEST_PAK_FILES = 4101;
+    private static final int REQUEST_TOOLCHAIN_FOLDER = 4102;
 
     private File gameRoot;
     private File id1Directory;
@@ -52,6 +54,7 @@ public class QuakeLauncherActivity extends Activity {
 
         buildScreen();
         refreshStatus();
+        new Thread(this::installCodeProjectAssets, "quake-code-project-copy").start();
     }
 
     private void buildScreen() {
@@ -117,6 +120,18 @@ public class QuakeLauncherActivity extends Activity {
         runParams.topMargin = dp(10);
         page.addView(runButton, runParams);
 
+        Button importToolchainButton = makeButton("Import Clang NDK");
+        importToolchainButton.setOnClickListener(v -> chooseToolchainFolder());
+        LinearLayout.LayoutParams toolchainParams = matchWidth();
+        toolchainParams.topMargin = dp(10);
+        page.addView(importToolchainButton, toolchainParams);
+
+        Button editorButton = makeButton("Open Code Editor");
+        editorButton.setOnClickListener(v -> openCodeEditor());
+        LinearLayout.LayoutParams editorParams = matchWidth();
+        editorParams.topMargin = dp(10);
+        page.addView(editorButton, editorParams);
+
         TextView note = new TextView(this);
         note.setText("You must provide your own legally obtained Quake game data. The engine source is included separately; commercial PAK files are not bundled.");
         note.setTextColor(Color.rgb(142, 153, 169));
@@ -168,6 +183,18 @@ public class QuakeLauncherActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_TOOLCHAIN_FOLDER) {
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+                Uri treeUri = data.getData();
+                try {
+                    getContentResolver().takePersistableUriPermission(treeUri,
+                            data.getFlags() & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION));
+                } catch (SecurityException ignored) { }
+                Toast.makeText(this, "Importing Clang NDK...", Toast.LENGTH_SHORT).show();
+                new Thread(() -> importToolchain(treeUri), "quake-toolchain-import").start();
+            }
+            return;
+        }
         if (requestCode != REQUEST_PAK_FILES || resultCode != RESULT_OK || data == null) {
             return;
         }
@@ -201,6 +228,137 @@ public class QuakeLauncherActivity extends Activity {
 
         refreshStatus();
         Toast.makeText(this, copied + " PAK file(s) imported", Toast.LENGTH_SHORT).show();
+    }
+
+    private void chooseToolchainFolder() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        startActivityForResult(intent, REQUEST_TOOLCHAIN_FOLDER);
+    }
+
+    private void openCodeEditor() {
+        File sourceRoot = new File(gameRoot, "code_q");
+        if (!new File(sourceRoot, "CMakeLists.txt").isFile()) {
+            Toast.makeText(this, "Source files are still being copied. Open the editor again in a moment.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        startActivity(new Intent(this, CodeEditorActivity.class));
+    }
+
+    private void importToolchain(Uri treeUri) {
+        File destination = new File(getFilesDir(), "clang-ndk");
+        deleteRecursively(destination);
+        if (!destination.mkdirs() && !destination.isDirectory()) {
+            runOnUiThread(() -> Toast.makeText(this, "Cannot create toolchain folder", Toast.LENGTH_LONG).show());
+            return;
+        }
+        try {
+            String treeId = DocumentsContract.getTreeDocumentId(treeUri);
+            copyDocumentChildren(treeUri, treeId, destination);
+            File clang = findFile(destination, "clang");
+            File clangxx = findFile(destination, "clang++");
+            File properties = new File(destination, "toolchain.properties");
+            if (clang != null) clang.setExecutable(true, true);
+            if (clangxx != null) clangxx.setExecutable(true, true);
+            boolean ready = clang != null && clangxx != null;
+            final String message = ready
+                    ? "Clang NDK imported successfully"
+                    : "Folder copied, but clang/clang++ were not found. Select the extracted toolchain root.";
+            runOnUiThread(() -> {
+                Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+                refreshStatus();
+            });
+        } catch (Exception error) {
+            runOnUiThread(() -> Toast.makeText(this, "Toolchain import failed: " + error.getMessage(), Toast.LENGTH_LONG).show());
+        }
+    }
+
+    private void copyDocumentChildren(Uri treeUri, String parentDocumentId, File destination) throws IOException {
+        Uri childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, parentDocumentId);
+        String[] columns = {
+                DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+                DocumentsContract.Document.COLUMN_MIME_TYPE
+        };
+        try (Cursor cursor = getContentResolver().query(childrenUri, columns, null, null, null)) {
+            if (cursor == null) throw new IOException("Cannot read selected folder");
+            while (cursor.moveToNext()) {
+                String documentId = cursor.getString(0);
+                String name = cursor.getString(1);
+                String mime = cursor.getString(2);
+                if (name == null || name.equals(".") || name.equals("..") || name.contains("/") || name.contains("\\\\")) continue;
+                File output = new File(destination, name);
+                if (DocumentsContract.Document.MIME_TYPE_DIR.equals(mime)) {
+                    if (!output.exists() && !output.mkdirs()) throw new IOException("Cannot create " + name);
+                    copyDocumentChildren(treeUri, documentId, output);
+                } else {
+                    Uri documentUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, documentId);
+                    try (InputStream input = getContentResolver().openInputStream(documentUri);
+                         FileOutputStream stream = new FileOutputStream(output)) {
+                        if (input == null) throw new IOException("Cannot open " + name);
+                        byte[] buffer = new byte[64 * 1024];
+                        int read;
+                        while ((read = input.read(buffer)) != -1) stream.write(buffer, 0, read);
+                        stream.getFD().sync();
+                    }
+                    String path = output.getAbsolutePath();
+                    if (path.contains(File.separator + "bin" + File.separator)) output.setExecutable(true, true);
+                }
+            }
+        }
+    }
+
+    private File findFile(File root, String name) {
+        File[] children = root.listFiles();
+        if (children == null) return null;
+        for (File child : children) {
+            if (child.isFile() && child.getName().equals(name)) return child;
+            if (child.isDirectory()) {
+                File found = findFile(child, name);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    private void deleteRecursively(File file) {
+        if (file == null || !file.exists()) return;
+        if (file.isDirectory()) {
+            File[] children = file.listFiles();
+            if (children != null) for (File child : children) deleteRecursively(child);
+        }
+        file.delete();
+    }
+
+    private void installCodeProjectAssets() {
+        File codeRoot = new File(gameRoot, "code_q");
+        try {
+            copyAssetFolder("code_q", codeRoot);
+        } catch (IOException error) {
+            android.util.Log.e("QuakeLauncher", "Source project copy failed", error);
+        }
+    }
+
+    private void copyAssetFolder(String assetPath, File destination) throws IOException {
+        String[] children = getAssets().list(assetPath);
+        if (children == null || children.length == 0) return;
+        if (!destination.exists() && !destination.mkdirs()) throw new IOException("Cannot create " + destination);
+        for (String child : children) {
+            String nextAsset = assetPath + "/" + child;
+            File nextFile = new File(destination, child);
+            String[] nested = getAssets().list(nextAsset);
+            if (nested != null && nested.length > 0) {
+                copyAssetFolder(nextAsset, nextFile);
+            } else if (!nextFile.exists()) {
+                try (InputStream input = getAssets().open(nextAsset);
+                     FileOutputStream output = new FileOutputStream(nextFile)) {
+                    byte[] buffer = new byte[16 * 1024];
+                    int read;
+                    while ((read = input.read(buffer)) != -1) output.write(buffer, 0, read);
+                }
+            }
+        }
     }
 
     private String queryDisplayName(Uri uri) {
@@ -296,6 +454,9 @@ public class QuakeLauncherActivity extends Activity {
             text += pak1.isFile()
                     ? "pak1.pak: ready (" + readableSize(pak1.length()) + ")"
                     : "pak1.pak: optional";
+            File importedClang = new File(getFilesDir(), "clang-ndk/usr/bin/clang");
+            File fallbackClang = new File(getFilesDir(), "clang-ndk/bin/clang");
+            text += "\\nClang NDK: " + ((importedClang.isFile() || fallbackClang.isFile()) ? "imported" : "not imported");
             statusView.setText(text);
         }
         if (runButton != null) {
