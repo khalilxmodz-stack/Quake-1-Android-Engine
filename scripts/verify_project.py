@@ -14,6 +14,7 @@ REQUIRED = [
     ENGINE / "CMakeLists.txt",
     ENGINE / "engine/droid/src/com/fteqw/FTENativeActivity.java",
     ENGINE / "engine/client/sys_droid.c",
+    ENGINE / "engine/client/snd_droid.c",
     ENGINE / "engine/gl/gl_viddroid.c",
     ENGINE / "engine/common/bothdefs.h",
     ENGINE / "engine/qclib/progsint.h",
@@ -45,6 +46,7 @@ vkbackend = (ENGINE / "engine/vk/vk_backend.c").read_text(encoding="utf-8")
 glviddroid = (ENGINE / "engine/gl/gl_viddroid.c").read_text(encoding="utf-8")
 ftedroid_target = cmake.split("ADD_LIBRARY(ftedroid MODULE", 1)[1].split(")", 1)[0]
 sysdroid = (ENGINE / "engine/client/sys_droid.c").read_text(encoding="utf-8")
+snddroid = (ENGINE / "engine/client/snd_droid.c").read_text(encoding="utf-8")
 
 checks = {
     "ARMv7 ABI filter": "armeabi-v7a" in gradle,
@@ -59,6 +61,7 @@ checks = {
     "OpenGL colour arrays use 16-byte aligned types": "avec4_t pendingcolourflat;" in glbackend and "int cnt, avec4_t *src, avec4_t *dst" in glbackend,
     "Vulkan colour arrays use 16-byte aligned types": "avec4_t *fte_restrict map;" in vkbackend and "avec4_t *dst, const mesh_t *mesh)" in vkbackend,
     "Android native window has a single definition": (
+    "Android sound status flag is defined once": "int sys_soundflags;" in sysdroid and "extern int sys_soundflags;" in snddroid,
         any(line.strip() == "ANativeWindow *sys_nativewindow;" for line in sysdroid.splitlines())
         and any(line.strip() == "extern ANativeWindow *sys_nativewindow;" for line in glviddroid.splitlines())
         and not any(line.strip() == "ANativeWindow *sys_nativewindow;" for line in glviddroid.splitlines())

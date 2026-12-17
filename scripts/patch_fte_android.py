@@ -160,4 +160,9 @@ replace_once(
 \t\t\t${FTE_SERVER_FILES}
 \t\t)""",
 )
+replace_once(
+    ENGINE / "engine" / "client" / "sys_droid.c",
+    "ANativeWindow *sys_nativewindow;",
+    "ANativeWindow *sys_nativewindow;\nint sys_soundflags;",
+)
 print("FTEQW Android compatibility patches are ready.")
