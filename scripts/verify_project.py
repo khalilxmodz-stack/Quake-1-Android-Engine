@@ -65,7 +65,10 @@ checks = {
         and any(line.strip() == "extern ANativeWindow *sys_nativewindow;" for line in glviddroid.splitlines())
         and not any(line.strip() == "ANativeWindow *sys_nativewindow;" for line in glviddroid.splitlines())
     ),
-    "Android sound status flag is defined once": "int sys_soundflags;" in snddroid and "extern int sys_soundflags;" not in snddroid,
+    "Android sound status flag is defined once": (
+        any(line.strip() == "int sys_soundflags;" for line in snddroid.splitlines())
+        and not any(line.strip() == "extern int sys_soundflags;" for line in snddroid.splitlines())
+    ),
     "Known legacy warning handling": all(flag in cmake for flag in (
         "-Wno-error=constant-conversion",
         "-Wno-error=tautological-constant-out-of-range-compare",

@@ -160,9 +160,14 @@ replace_once(
 \t\t\t${FTE_SERVER_FILES}
 \t\t)""",
 )
-replace_once(
-    ENGINE / "engine" / "client" / "snd_droid.c",
-    "extern int sys_soundflags;",
-    "int sys_soundflags;",
-)
+sound_path = ENGINE / "engine" / "client" / "snd_droid.c"
+sound_lines = sound_path.read_text(encoding="utf-8").replace("\r\n", "\n").splitlines()
+old_sound_decl = "extern int sys_soundflags;"
+new_sound_decl = "int sys_soundflags;"
+if old_sound_decl in sound_lines:
+    sound_lines[sound_lines.index(old_sound_decl)] = new_sound_decl
+elif new_sound_decl not in sound_lines:
+    raise SystemExit("Could not find the Android sound flag declaration")
+sound_path.write_text("\n".join(sound_lines) + "\n", encoding="utf-8")
+print("[PATCHED] third_party/fteqw/engine/client/snd_droid.c")
 print("FTEQW Android compatibility patches are ready.")
