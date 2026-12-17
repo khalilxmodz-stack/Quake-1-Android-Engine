@@ -7,6 +7,7 @@ An ARMv7 Android port built around the open-source FTEQW engine. The project tar
 - Native FTEQW engine with OpenGL ES rendering and Android audio support.
 - Sensor-landscape gameplay with immersive full-screen mode; both left- and right-facing landscape orientations are accepted.
 - Native rendering runs in a dedicated Android `SurfaceView` sized by the landscape layout, with the touch UI composed above it.
+- Landscape surface-buffer enforcement on Android configuration changes, plus native EGL/`ANativeWindow` geometry correction and width/height diagnostics.
 - Enlarged on-screen movement pad, look area, Fire and Jump controls.
 - PAK import through Android's Storage Access Framework.
 - A packaged `code_q` source workspace containing native engine C/C++ sources, headers, QuakeC gameplay scripts, and build metadata.
@@ -101,7 +102,7 @@ The Android app uses `armeabi-v7a`. A successful CI build verifies that the APK 
 
 ## Android compatibility patches
 
-The CI patch script applies Android-only fixes to the pinned FTEQW checkout during the build. It enables the GLES backend, corrects Android NDK compilation issues, includes the built-in server sources, fixes Android audio/window declarations, makes the native Activity safe when launched without a data URI, replaces the Activity-owned whole-window surface with a dedicated `SurfaceView`, keeps the window in sensor-landscape, composes touch controls above the game surface, restores immersive mode after focus changes, and permits an on-device rebuilt `libftedroid.so` to be loaded on the next launch.
+The CI patch script applies Android-only fixes to the pinned FTEQW checkout during the build. It enables the GLES backend, corrects Android NDK compilation issues, includes the built-in server sources, fixes Android audio/window declarations, makes the native Activity safe when launched without a data URI, replaces the Activity-owned whole-window surface with a dedicated `SurfaceView`, keeps the window in sensor-landscape, composes touch controls above the game surface, restores immersive mode after focus changes, enforces the SurfaceHolder buffer size to match the landscape view, corrects portrait `ANativeWindow` buffer geometry before EGL creation, logs both native-window and EGL dimensions, and permits an on-device rebuilt `libftedroid.so` to be loaded on the next launch.
 
 These changes are applied to the CI working copy of the submodule. The upstream submodule commit is not modified.
 
