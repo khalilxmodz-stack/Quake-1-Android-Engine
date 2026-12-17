@@ -232,7 +232,10 @@ replace_once(
     activity_path,
     """private NativeContentView mNativeContentView;""",
     """private android.view.SurfaceView mGameSurface;
-\tprivate QuakeTouchOverlay mTouchOverlay;""",
+\tprivate QuakeTouchOverlay mTouchOverlay;
+\tprivate android.widget.FrameLayout mGameFrame;
+\tprivate int mFixedSurfaceWidth = -1;
+\tprivate int mFixedSurfaceHeight = -1;""",
 )
 replace_once(
     activity_path,
@@ -250,6 +253,7 @@ replace_once(
 \t\tmNativeContentView.requestFocus();
 \t\tmNativeContentView.getViewTreeObserver().addOnGlobalLayoutListener(this);""",
     """\t\tandroid.widget.FrameLayout gameFrame = new android.widget.FrameLayout(this);
+\t\tmGameFrame = gameFrame;
 \t\tmGameSurface = new android.view.SurfaceView(this);
 \t\tmGameSurface.setFocusable(true);
 \t\tmGameSurface.setFocusableInTouchMode(true);
@@ -313,11 +317,115 @@ replace_once(
 \t}""",
     """\tpublic void surfaceChanged(android.view.SurfaceHolder holder, int format, int width, int height)
 \t{
-\t\tandroid.util.Log.i("FTEDroid", "Game SurfaceView size: " + width + "x" + height);
-\t\tif (width < height)
-\t\t\tandroid.util.Log.e("FTEDroid", "Landscape activity received a portrait SurfaceView; checking orientation/layout.");
+\t\tint frameWidth = (mGameFrame != null) ? mGameFrame.getWidth() : mGameSurface.getWidth();
+\t\tint frameHeight = (mGameFrame != null) ? mGameFrame.getHeight() : mGameSurface.getHeight();
+\t\tandroid.util.Log.i("FTEDroid", "Surface buffer=" + width + "x" + height
+\t\t\t\t+ " view=" + frameWidth + "x" + frameHeight
+\t\t\t\t+ " config=" + getResources().getConfiguration().orientation);
+\t\tif (frameWidth > frameHeight && frameWidth > 0 && frameHeight > 0
+\t\t\t\t&& (width != frameWidth || height != frameHeight))
+\t\t{
+\t\t\tmFixedSurfaceWidth = frameWidth;
+\t\t\tmFixedSurfaceHeight = frameHeight;
+\t\t\tandroid.util.Log.w("FTEDroid", "Correcting SurfaceHolder buffer to landscape "
+\t\t\t\t\t+ frameWidth + "x" + frameHeight);
+\t\t\tholder.setFixedSize(frameWidth, frameHeight);
+\t\t\treturn;
+\t\t}
+\t\tif (frameWidth < frameHeight)
+\t\t{
+\t\t\tandroid.util.Log.e("FTEDroid", "Game view is still portrait: " + frameWidth + "x" + frameHeight);
+\t\t\tsetRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+\t\t\tif (mGameFrame != null)
+\t\t\t\tmGameFrame.requestLayout();
+\t\t}
 \t\tsurfacechange(true, true, holder, holder.getSurface());
+\t}
+
+\tprivate void enforceLandscapeSurfaceSize()
+\t{
+\t\tif (mGameFrame == null || mGameSurface == null)
+\t\t\treturn;
+\t\tint width = mGameFrame.getWidth();
+\t\tint height = mGameFrame.getHeight();
+\t\tif (width > height && width > 0 && height > 0
+\t\t\t\t&& (mFixedSurfaceWidth != width || mFixedSurfaceHeight != height))
+\t\t{
+\t\t\tmFixedSurfaceWidth = width;
+\t\t\tmFixedSurfaceHeight = height;
+\t\t\tandroid.util.Log.i("FTEDroid", "Enforcing landscape buffer " + width + "x" + height);
+\t\t\tmGameSurface.getHolder().setFixedSize(width, height);
+\t\t}
+\t}
+
+\t@Override
+\tpublic void onConfigurationChanged(android.content.res.Configuration configuration)
+\t{
+\t\tsuper.onConfigurationChanged(configuration);
+\t\tapplyImmersiveMode();
+\t\tif (configuration.orientation != android.content.res.Configuration.ORIENTATION_LANDSCAPE)
+\t\t\tsetRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+\t\tif (mGameFrame != null)
+\t\t{
+\t\t\tmGameFrame.requestLayout();
+\t\t\tmGameFrame.post(new Runnable()
+\t\t\t{
+\t\t\t\t@Override public void run() { enforceLandscapeSurfaceSize(); }
+\t\t\t});
+\t\t}
 \t}""",
+)
+
+replace_once(
+    ENGINE / "engine" / "gl" / "gl_viddroid.c",
+    """\tif (!sys_nativewindow)
+\t{
+\t\tSys_Printf("GLVID_Init failed: no window known yet\\n");
+\t\treturn false;\t//not at this time...
+\t}
+
+\t//\tvid.pixelwidth = ANativeWindow_getWidth(sys_window);
+\t//\tvid.pixelheight = ANativeWindow_getHeight(sys_window);""",
+    """\tif (!sys_nativewindow)
+\t{
+\t\tSys_Printf("GLVID_Init failed: no window known yet\\n");
+\t\treturn false;\t//not at this time...
+\t}
+
+\t// A SurfaceView can retain portrait buffer geometry after the Activity is
+\t// switched to landscape. Correct producer buffers before creating EGL.
+\tint nativeWidth = ANativeWindow_getWidth(sys_nativewindow);
+\tint nativeHeight = ANativeWindow_getHeight(sys_nativewindow);
+\tif (sys_orientation.string && !Q_strcasecmp(sys_orientation.string, "landscape")
+\t\t\t&& nativeWidth > 0 && nativeHeight > nativeWidth)
+\t{
+\t\tint nativeFormat = ANativeWindow_getFormat(sys_nativewindow);
+\t\tint geometryResult = ANativeWindow_setBuffersGeometry(
+\t\t\t\tsys_nativewindow, nativeHeight, nativeWidth, nativeFormat);
+\t\tSys_Printf("Android landscape buffer correction: %dx%d -> %dx%d (result %d)\\n",
+\t\t\t\tnativeWidth, nativeHeight, nativeHeight, nativeWidth, geometryResult);
+\t}
+\telse
+\t{
+\t\tSys_Printf("Android native window before EGL: %dx%d\\n", nativeWidth, nativeHeight);
+\t}
+
+\t//\tvid.pixelwidth = ANativeWindow_getWidth(sys_window);
+\t//\tvid.pixelheight = ANativeWindow_getHeight(sys_window);""",
+)
+replace_once(
+    ENGINE / "engine" / "gl" / "gl_viddroid.c",
+    """\teglQuerySurface(sys_display, sys_surface, EGL_WIDTH, &w);
+\teglQuerySurface(sys_display, sys_surface, EGL_HEIGHT, &h);
+\tvid.pixelwidth = w;
+\tvid.pixelheight = h;""",
+    """\teglQuerySurface(sys_display, sys_surface, EGL_WIDTH, &w);
+\teglQuerySurface(sys_display, sys_surface, EGL_HEIGHT, &h);
+\tSys_Printf("Android EGL surface after orientation correction: %dx%d\\n", w, h);
+\tif (sys_orientation.string && !Q_strcasecmp(sys_orientation.string, "landscape") && w < h)
+\t\tSys_Printf("WARNING: EGL surface is still portrait despite landscape request (%dx%d).\\n", w, h);
+\tvid.pixelwidth = w;
+\tvid.pixelheight = h;""",
 )
 
 replace_once(
