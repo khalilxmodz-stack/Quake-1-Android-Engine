@@ -53,4 +53,23 @@ replace_once(
     "	return VK_Init(info, extnames, VKVID_CreateSurface, NULL);",
     "	return VK_Init(info, extnames, 1, VKVID_CreateSurface, NULL);",
 )
+replace_once(
+    ENGINE / "engine" / "common" / "bothdefs.h",
+    """#ifdef ANDROID
+	#define NO_PNG
+	#define NO_JPEG
+	#define NO_OGG
+#endif""",
+    """#ifdef ANDROID
+	#ifndef NO_PNG
+		#define NO_PNG
+	#endif
+	#ifndef NO_JPEG
+		#define NO_JPEG
+	#endif
+	#ifndef NO_OGG
+		#define NO_OGG
+	#endif
+#endif""",
+)
 print("FTEQW Android compatibility patches are ready.")

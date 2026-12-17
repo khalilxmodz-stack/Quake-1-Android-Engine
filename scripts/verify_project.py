@@ -15,6 +15,7 @@ REQUIRED = [
     ENGINE / "engine/droid/src/com/fteqw/FTENativeActivity.java",
     ENGINE / "engine/client/sys_droid.c",
     ENGINE / "engine/gl/gl_viddroid.c",
+    ENGINE / "engine/common/bothdefs.h",
 ]
 
 missing = [str(path.relative_to(ROOT)) for path in REQUIRED if not path.is_file()]
@@ -29,6 +30,7 @@ manifest = (ROOT / "app/src/main/AndroidManifest.xml").read_text(encoding="utf-8
 launcher = (ROOT / "app/src/main/java/com/fteqw/QuakeLauncherActivity.java").read_text(encoding="utf-8")
 cmake = (ENGINE / "CMakeLists.txt").read_text(encoding="utf-8")
 video = (ENGINE / "engine/gl/gl_viddroid.c").read_text(encoding="utf-8")
+bothdefs = (ENGINE / "engine/common/bothdefs.h").read_text(encoding="utf-8")
 
 checks = {
     "ARMv7 ABI filter": "armeabi-v7a" in gradle,
@@ -38,6 +40,9 @@ checks = {
     "native engine activity": "com.fteqw.FTENativeActivity" in manifest,
     "SAF document picker": "ACTION_OPEN_DOCUMENT" in launcher,
     "PAK0 import validation": "pak0.pak" in launcher,
+    "Android no-media defines are guarded": all(
+        f"#ifndef {macro}" in bothdefs for macro in ("NO_PNG", "NO_JPEG", "NO_OGG")
+    ),
     "touchscreen controls": (ENGINE / "engine/droid/configs/touch.cfg").is_file(),
 }
 

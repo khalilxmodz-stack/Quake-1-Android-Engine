@@ -11,7 +11,7 @@
 
 ## توافق Android في مصدر المحرك
 
-إصدار FTEQW المثبت يحتوي على backend Android، لكن اكتشاف OpenGL المكتبي لا يفعّل تعريف GLES تلقائياً في NDK، كما أن واجهة Vulkan في هذا الإصدار تتطلب وسيطاً إضافياً. قبل البناء يطبق CI رقعتين محليتين عبر `scripts/patch_fte_android.py`: تفعيل تعريف GLES على Android وتحديث استدعاء `VK_Init`. تُطبّق الرقعتان على نسخة العمل أثناء البناء فقط؛ لا يتغير commit الـ submodule في Git ولا يُدفع أي تعديل إلى upstream.
+إصدار FTEQW المثبت يحتوي على backend Android، لكن اكتشاف OpenGL المكتبي لا يفعّل تعريف GLES تلقائياً في NDK، كما أن واجهة Vulkan في هذا الإصدار تتطلب وسيطاً إضافياً. قبل البناء يطبق CI ثلاث رقع محلية عبر `scripts/patch_fte_android.py`: تفعيل تعريف GLES على Android وتحديث استدعاء `VK_Init`، وحماية تعريفات `NO_PNG/NO_JPEG/NO_OGG` من التكرار مع `-Werror`. تُطبّق الرقعتان على نسخة العمل أثناء البناء فقط؛ لا يتغير commit الـ submodule في Git ولا يُدفع أي تعديل إلى upstream.
 
 ## بناء المشروع
 
