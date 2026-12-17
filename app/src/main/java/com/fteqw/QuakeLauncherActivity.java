@@ -130,7 +130,7 @@ public class QuakeLauncherActivity extends Activity {
     private Button makeButton(String label) {
         Button button = new Button(this);
         button.setText(label);
-        button.setTextAllCaps(false);
+        button.setAllCaps(false);
         button.setTextColor(Color.WHITE);
         button.setTextSize(15);
         button.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
