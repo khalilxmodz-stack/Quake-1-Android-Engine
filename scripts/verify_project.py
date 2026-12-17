@@ -46,6 +46,7 @@ checks = {
     "Android GL caption declaration": "void GLVID_SetCaption(const char *caption)" in video and "const const char" not in video,
     "Android QuakeC switch macros use safe Android branch": "#if (__GNUC__ >= 4) && !defined(ANDROID)" in progsint,
     "CL_Disconnect indentation is warning-free": "#endif*/\n\tCL_Disconnect_f ();\n\tCL_BeginServerConnect" in clmain,
+    "Float literals match float fields": "ptype->looks.stretch!=0.05f" in pscript and "ptype->clipbounce != 0.8f" in pscript,
     "Known legacy warning handling": all(flag in cmake for flag in (
         "-Wno-error=constant-conversion",
         "-Wno-error=tautological-constant-out-of-range-compare",
