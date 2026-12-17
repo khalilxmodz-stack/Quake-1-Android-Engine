@@ -42,6 +42,7 @@ editor = (ROOT / "app/src/main/java/com/fteqw/CodeEditorActivity.java").read_tex
 touch_overlay = (ROOT / "app/src/main/java/com/fteqw/QuakeTouchOverlay.java").read_text(encoding="utf-8")
 patcher = (ROOT / "scripts/patch_fte_android.py").read_text(encoding="utf-8")
 native_activity = (ENGINE / "engine/droid/src/com/fteqw/FTENativeActivity.java").read_text(encoding="utf-8")
+package_script = (ROOT / "scripts/package_code_project.py").read_text(encoding="utf-8")
 cmake = (ENGINE / "CMakeLists.txt").read_text(encoding="utf-8")
 video = (ENGINE / "engine/gl/gl_viddroid.c").read_text(encoding="utf-8")
 bothdefs = (ENGINE / "engine/common/bothdefs.h").read_text(encoding="utf-8")
@@ -85,11 +86,11 @@ checks = {
     "SAF PAK document picker": "ACTION_OPEN_DOCUMENT" in launcher,
     "Clang NDK folder import": "ACTION_OPEN_DOCUMENT_TREE" in launcher and "Import Clang NDK" in launcher,
     "Source editor entry point": "Open Code Editor" in launcher and "CodeEditorActivity" in manifest,
-    "Editable Quake source project": "code_q" in launcher and "package_code_project.py" in patcher,
+    "Editable Quake source project": "code_q" in launcher and "FTEQW" in package_script,
     "Editor supports native C/C++ build": "cmake" in editor and "libftedroid.so" in editor,
     "Editor discovers imported Clang": "clang++" in editor and "clang-ndk" in editor,
     "On-screen touch overlay": "QuakeTouchOverlay" in patcher and "sendTouchKey" in patcher and "handleMotionEvent" in touch_overlay,
-    "Touch movement and action bindings": all(key in patcher for key in ("bind w +forward", "bind s +back", "bind mouse1 +attack", "sys_orientation \\"landscape\\"")),
+    "Touch movement and action bindings": all(key in patcher for key in ("bind w +forward", "bind s +back", "bind mouse1 +attack", 'sys_orientation "landscape"')),
     "Optional rebuilt native library can be loaded": "compiled_engine/libftedroid.so" in patcher,
     "Packaged source project root": (ROOT / "app/src/main/assets/code_q/CMakeLists.txt").is_file(),
     "Packaged QuakeC gameplay source": (ROOT / "app/src/main/assets/code_q/quakec/basemod/weapons.qc").is_file(),
