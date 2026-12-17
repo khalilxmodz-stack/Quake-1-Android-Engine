@@ -116,4 +116,14 @@ replace_once(
     "ptype->clipbounce != 0.8",
     "ptype->clipbounce != 0.8f",
 )
+replace_once(
+    ENGINE / "engine" / "gl" / "gl_backend.c",
+    "\t\tvec4_t pendingcolourflat;",
+    "\t\tavec4_t pendingcolourflat;",
+)
+replace_once(
+    ENGINE / "engine" / "gl" / "gl_backend.c",
+    "static void colourgen(const shaderpass_t *pass, int cnt, vec4_t *src, vec4_t *dst, const mesh_t *mesh)",
+    "static void colourgen(const shaderpass_t *pass, int cnt, avec4_t *src, avec4_t *dst, const mesh_t *mesh)",
+)
 print("FTEQW Android compatibility patches are ready.")
