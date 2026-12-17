@@ -51,10 +51,14 @@ PAK files are game data and are not source code. Editing a .pak does not
 change the C/C++ engine. Edit QuakeC scripts for gameplay rules or C/C++
 engine files for engine behavior.
 
-The Android in-app Build action needs an executable CMake and a compatible
-Android NDK CMake toolchain file in the imported Clang toolchain. When that
-is unavailable, the app can still compile the selected C/C++ file to an
-object file as a local compiler check; that object alone is not a full game.
+QuakeC .qc/.src gameplay projects are compiled by the ARMv7 FTEQCC binary
+bundled separately in the APK. The in-app Build action can place a rebuilt
+basemod progs.dat into the game's id1 folder.
+
+A full native C/C++ engine rebuild still needs executable CMake and a
+compatible Android NDK CMake toolchain file in the imported toolchain. Without
+those files the editor only compiles one selected C/C++ translation unit to
+an object file; that object alone is not a rebuilt engine.
 """,
     encoding="utf-8",
 )
