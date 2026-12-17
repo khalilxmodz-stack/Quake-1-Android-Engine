@@ -287,7 +287,7 @@ public class QuakeLauncherActivity extends Activity {
                 String documentId = cursor.getString(0);
                 String name = cursor.getString(1);
                 String mime = cursor.getString(2);
-                if (name == null || name.equals(".") || name.equals("..") || name.contains("/") || name.contains("\\\\")) continue;
+                if (name == null || name.equals(".") || name.equals("..") || name.contains("/") || name.contains("\\")) continue;
                 File output = new File(destination, name);
                 if (DocumentsContract.Document.MIME_TYPE_DIR.equals(mime)) {
                     if (!output.exists() && !output.mkdirs()) throw new IOException("Cannot create " + name);
@@ -456,7 +456,7 @@ public class QuakeLauncherActivity extends Activity {
                     : "pak1.pak: optional";
             File importedClang = new File(getFilesDir(), "clang-ndk/usr/bin/clang");
             File fallbackClang = new File(getFilesDir(), "clang-ndk/bin/clang");
-            text += "\\nClang NDK: " + ((importedClang.isFile() || fallbackClang.isFile()) ? "imported" : "not imported");
+            text += "\nClang NDK: " + ((importedClang.isFile() || fallbackClang.isFile()) ? "imported" : "not imported");
             statusView.setText(text);
         }
         if (runButton != null) {
