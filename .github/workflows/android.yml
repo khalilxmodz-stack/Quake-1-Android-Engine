@@ -52,6 +52,9 @@ jobs:
       - name: Verify submodule and Android configuration
         run: python3 scripts/verify_project.py
 
+      - name: Package editable Quake source workspace
+        run: python3 scripts/package_code_project.py
+
       - name: Build ARMv7 debug APK
         run: gradle --no-daemon :app:assembleDebug
 
