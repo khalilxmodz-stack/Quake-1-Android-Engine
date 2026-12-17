@@ -106,4 +106,14 @@ elif new_context not in clmain_source:
     raise SystemExit("Could not find the Android disconnect context")
 clmain_path.write_text(clmain_source, encoding="utf-8")
 print("[PATCHED] third_party/fteqw/engine/client/cl_main.c")
+replace_once(
+    ENGINE / "engine" / "client" / "p_script.c",
+    "ptype->looks.stretch!=0.05",
+    "ptype->looks.stretch!=0.05f",
+)
+replace_once(
+    ENGINE / "engine" / "client" / "p_script.c",
+    "ptype->clipbounce != 0.8",
+    "ptype->clipbounce != 0.8f",
+)
 print("FTEQW Android compatibility patches are ready.")

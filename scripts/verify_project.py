@@ -18,6 +18,7 @@ REQUIRED = [
     ENGINE / "engine/common/bothdefs.h",
     ENGINE / "engine/qclib/progsint.h",
     ENGINE / "engine/client/cl_main.c",
+    ENGINE / "engine/client/p_script.c",
 ]
 
 missing = [str(path.relative_to(ROOT)) for path in REQUIRED if not path.is_file()]
@@ -35,6 +36,7 @@ video = (ENGINE / "engine/gl/gl_viddroid.c").read_text(encoding="utf-8")
 bothdefs = (ENGINE / "engine/common/bothdefs.h").read_text(encoding="utf-8")
 progsint = (ENGINE / "engine/qclib/progsint.h").read_text(encoding="utf-8")
 clmain = (ENGINE / "engine/client/cl_main.c").read_text(encoding="utf-8")
+pscript = (ENGINE / "engine/client/p_script.c").read_text(encoding="utf-8")
 
 checks = {
     "ARMv7 ABI filter": "armeabi-v7a" in gradle,
