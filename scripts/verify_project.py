@@ -35,6 +35,7 @@ if missing:
 gradle = (ROOT / "app/build.gradle").read_text(encoding="utf-8")
 manifest = (ROOT / "app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
 launcher = (ROOT / "app/src/main/java/com/fteqw/QuakeLauncherActivity.java").read_text(encoding="utf-8")
+native_activity = (ENGINE / "engine/droid/src/com/fteqw/FTENativeActivity.java").read_text(encoding="utf-8")
 cmake = (ENGINE / "CMakeLists.txt").read_text(encoding="utf-8")
 video = (ENGINE / "engine/gl/gl_viddroid.c").read_text(encoding="utf-8")
 bothdefs = (ENGINE / "engine/common/bothdefs.h").read_text(encoding="utf-8")
@@ -76,6 +77,9 @@ checks = {
     )),
     "native engine activity": "com.fteqw.FTENativeActivity" in manifest,
     "SAF document picker": "ACTION_OPEN_DOCUMENT" in launcher,
+    "Native Activity calls super.onCreate first": native_activity.index("super.onCreate(savedInstanceState);") < native_activity.index("getWindow().takeSurface(this);"),
+    "Launcher intent without data URI is safe": "if (intent == null || intent.getData() == null)" in native_activity,
+    "Content URI scheme uses value equality": 'if ("content".equals(s))' in native_activity,
     "PAK0 import validation": "pak0.pak" in launcher,
     "Android no-media defines are guarded": all(
         f"#ifndef {macro}" in bothdefs for macro in ("NO_PNG", "NO_JPEG", "NO_OGG")
