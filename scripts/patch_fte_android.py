@@ -390,8 +390,8 @@ replace_once(
 \t\treturn false;\t//not at this time...
 \t}
 
-\t//\tvid.pixelwidth = ANativeWindow_getWidth(sys_window);
-\t//\tvid.pixelheight = ANativeWindow_getHeight(sys_window);""",
+//\tvid.pixelwidth = ANativeWindow_getWidth(sys_window);
+//\tvid.pixelheight = ANativeWindow_getHeight(sys_window);""",
     """\tif (!sys_nativewindow)
 \t{
 \t\tSys_Printf("GLVID_Init failed: no window known yet\\n");
@@ -416,8 +416,8 @@ replace_once(
 \t\tSys_Printf("Android native window before EGL: %dx%d\\n", nativeWidth, nativeHeight);
 \t}
 
-\t//\tvid.pixelwidth = ANativeWindow_getWidth(sys_window);
-\t//\tvid.pixelheight = ANativeWindow_getHeight(sys_window);""",
+//\tvid.pixelwidth = ANativeWindow_getWidth(sys_window);
+//\tvid.pixelheight = ANativeWindow_getHeight(sys_window);""",
 )
 replace_once(
     ENGINE / "engine" / "gl" / "gl_viddroid.c",
